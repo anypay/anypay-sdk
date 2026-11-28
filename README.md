@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <a href="https://www.anypayx.com"><img src="https://img.shields.io/badge/Anypay-Bitcoin%20%26%20Stablecoin%20Payments-00AB55?style=for-the-badge&labelColor=161C24" alt="Anypay" /></a>
-  <a href="https://www.npmjs.com/package/@anypay/client"><img src="https://img.shields.io/npm/v/@anypay/client?style=for-the-badge&logo=npm&labelColor=161C24" alt="npm version" /></a>
-  <a href="https://github.com/anypay/anypay-sdk"><img src="https://img.shields.io/github/stars/anypay/anypay-sdk?style=for-the-badge&logo=github&labelColor=161C24" alt="GitHub stars" /></a>
-  <a href="https://github.com/anypay/anypay-sdk/blob/master/package.json"><img src="https://img.shields.io/badge/TypeScript-Ready-00AB55?style=for-the-badge&logo=typescript&labelColor=161C24" alt="TypeScript" /></a>
+  <a href="https://www.anypayx.com"><img src="https://img.shields.io/badge/Anypay-Bitcoin%20%26%20Stablecoin%20Payments-0077C0?style=for-the-badge&labelColor=161616" alt="Anypay" /></a>
+  <a href="https://www.npmjs.com/package/@anypay/client"><img src="https://img.shields.io/npm/v/@anypay/client?style=for-the-badge&logo=npm&labelColor=161616" alt="npm version" /></a>
+  <a href="https://github.com/anypay/anypay-sdk"><img src="https://img.shields.io/github/stars/anypay/anypay-sdk?style=for-the-badge&logo=github&labelColor=161616" alt="GitHub stars" /></a>
+  <a href="https://github.com/anypay/anypay-sdk/blob/master/package.json"><img src="https://img.shields.io/badge/TypeScript-Ready-0077C0?style=for-the-badge&logo=typescript&labelColor=161616" alt="TypeScript" /></a>
 </p>
 
 <p align="center">
@@ -328,6 +328,6 @@ This project is licensed under the **ISC License** as declared in `package.json`
 ---
 
 <p align="center">
-  <a href="https://www.anypayx.com"><img src="https://raw.githubusercontent.com/anypay/anypayx.com/master/public/logo/logo_single.svg" alt="Anypay" width="56" /></a><br/>
+  <a href="https://www.anypayx.com"><img src="docs/assets/logo.svg" alt="Anypay" width="56" /></a><br/>
   <sub>Bitcoin & Stablecoin Payments For Business · <a href="https://www.anypayx.com">anypayx.com</a> · <a href="https://x.com/xanypay">@xanypay</a></sub>
 </p>
