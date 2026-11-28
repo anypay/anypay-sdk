@@ -1,0 +1,15 @@
+# Weekly Dependabot updates. Minor and patch version bumps are grouped
+# per ecosystem and directory. Major updates stay ungrouped. Security
+# updates are enabled separately at the repository settings level.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
