@@ -13,7 +13,9 @@ describe("Confirming Invoice Payments", () => {
     apiBase: process.env.anypay_api_base || 'https://api.anypayx.com',
   })
 
-  it('should fetch payment confirmation details for paid invoice', async () => {
+  const describeOrSkip = process.env.ANYPAY_APP_TOKEN ? it : it.skip
+
+  describeOrSkip('should fetch payment confirmation details for paid invoice', async () => {
 
     try {
 
@@ -53,7 +55,7 @@ describe("Confirming Invoice Payments", () => {
 
   })
 
-  it('should have neither payment nor confirmation for new invoice', async () => {
+  describeOrSkip('should have neither payment nor confirmation for new invoice', async () => {
 
     const {invoice, cancel, refresh} = await anypay.createInvoice([{
       currency: 'BTC',

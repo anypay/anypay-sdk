@@ -12,7 +12,9 @@ const anypay = app({
 
 describe("Anypay Payments SDK", () => {
 
-  it("should create a request for a multi-output payment", async () => {
+  const describeOrSkip = process.env.ANYPAY_APP_TOKEN ? it : it.skip
+
+  describeOrSkip("should create a request for a multi-output payment", async () => {
 
     let template = [{
       currency: 'BCH',

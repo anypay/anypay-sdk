@@ -13,7 +13,9 @@ const apiBase = process.env.anypay_api_base || 'https://api.anypayx.com'
 
 describe("Invoice Events", () => {
 
-  it('should require an access token to retrieve invoice events', async () => {
+  const describeOrSkip = process.env.ANYPAY_APP_TOKEN ? it : it.skip
+
+  describeOrSkip('should require an access token to retrieve invoice events', async () => {
 
     const invoice_uid = 'iQBfCPVjX'
 

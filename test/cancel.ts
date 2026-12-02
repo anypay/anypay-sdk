@@ -10,7 +10,9 @@ const anypay = app({
 
 describe("Cancelling Invoices", () => {
 
-  it("should cancel an unpaid invoice", async () => {
+  const describeOrSkip = process.env.ANYPAY_APP_TOKEN ? it : it.skip
+
+  describeOrSkip("should cancel an unpaid invoice", async () => {
 
     const {invoice, cancel, refresh} = await anypay.createInvoice([{
       currency: 'BCH',
@@ -34,7 +36,7 @@ describe("Cancelling Invoices", () => {
 
   })
 
-  it("#cancel should cause an event to me emitted on the app", (done) => {
+  describeOrSkip("#cancel should cause an event to me emitted on the app", (done) => {
 
     anypay.createInvoice([{
       currency: 'BCH',
@@ -63,7 +65,7 @@ describe("Cancelling Invoices", () => {
 
   })
 
-  it("#cancel should cause an event to me emitted on the invoice", async (done) => {
+  describeOrSkip("#cancel should cause an event to me emitted on the invoice", async (done) => {
 
     anypay.createInvoice([{
       currency: 'BCH',
