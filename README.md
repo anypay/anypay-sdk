@@ -304,6 +304,33 @@ The Anypay TypeScript SDK is production-ready but has clear paths for expansion:
    async request(template: PaymentRequestTemplate, options?: PaymentRequestOptions): Promise<PaymentRequest>
    ```
 
+## Development & Testing
+
+The SDK includes a comprehensive test suite. Some tests require a live Anypay API key and are automatically skipped when the key is not provided.
+
+### Running Tests
+
+```bash
+npm test
+```
+
+### Tests Requiring Live API Key
+
+The following tests require `ANYPAY_APP_TOKEN` environment variable to be set:
+
+- Invoice creation and cancellation tests (`test/cancel.ts`, `test/client.ts`)
+- Payment confirmation tests (`test/confirmations_test.ts`)
+- Invoice events tests (`test/events_test.ts`)
+- USDC payment request tests (`test/usdc_test.ts`)
+
+To run these tests, create a `.env` file with your Anypay API key:
+
+```
+ANYPAY_APP_TOKEN=your-api-key-here
+```
+
+Schema validation tests run without an API key and verify the request template structure.
+
 ## Anypay Ecosystem & License
 
 **Anypay TypeScript SDK** is part of [Anypay](https://www.anypayx.com) — Bitcoin & Stablecoin payments for business. Merchants and developers use Anypay to accept BTC, ETH, SOL, XRP, and stablecoins (USDC, USDT, RLUSD, NUSD) through invoices, APIs, SDKs, webhooks, WooCommerce plugins, and mobile point-of-sale apps.
@@ -323,7 +350,7 @@ The Anypay TypeScript SDK is production-ready but has clear paths for expansion:
 
 ### License
 
-This project is licensed under the **ISC License** as declared in `package.json`. See the repository for terms.
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
 
 ---
 

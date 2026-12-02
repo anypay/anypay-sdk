@@ -1,9 +1,12 @@
+require('dotenv').config()
 
 import { request, Invoice } from '../src/lib'
 
 describe('Requesting Payment for USDC', () => {
 
-  it("should create a single output payment request for USDC", async () => {
+  const describeOrSkip = process.env.ANYPAY_APP_TOKEN ? it : it.skip
+
+  describeOrSkip("should create a single output payment request for USDC", async () => {
 
     let invoice = await request({
       chain: 'MATIC',
@@ -16,7 +19,7 @@ describe('Requesting Payment for USDC', () => {
 
   })
 
-  it("should request USDC from multiple chains", async () => {
+  describeOrSkip("should request USDC from multiple chains", async () => {
 
     let invoice = await request([{
       chain: 'MATIC',
