@@ -1,0 +1,24 @@
+{
+  "description": "quote.value and quote.amount are both present and differ. The normalizer does not guess.",
+  "depends_on": [
+    "D3"
+  ],
+  "input": {
+    "topic": "invoice.created",
+    "payload": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "value": 10,
+          "amount": "12",
+          "currency": "USD"
+        }
+      }
+    }
+  },
+  "expected": {
+    "kind": "error",
+    "code": "conflicting-fields"
+  }
+}

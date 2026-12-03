@@ -1,0 +1,7 @@
+dist
+node_modules
+spec
+src/generated
+src/events/generated
+package-lock.json
+SPEC.lock

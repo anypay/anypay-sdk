@@ -1,0 +1,19 @@
+{
+  "kind": "http",
+  "id": "http-confirm-failed",
+  "description": "The confirmation check failed: success false with a 500.",
+  "source": "src/server/routes/invoices/confirm.ts:6",
+  "operation": "confirmInvoice",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/invoices/F28WujS5X/confirm",
+    "headers": {}
+  },
+  "response": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Failed to confirm invoice"
+    }
+  }
+}

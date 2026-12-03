@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/common.v1.json",
+  "title": "Anypay shared event definitions v1",
+  "description": "Definitions shared by the Anypay invoice and payment event data schemas. Not an event type.",
+  "$defs": {
+    "Decimal": {
+      "description": "Decimal amount as a string, never a binary float (client spec: money is a decimal). The server currently emits a JSON number; the legacy normalizer converts it.",
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+      "examples": [
+        "0.01",
+        "3550.22"
+      ]
+    },
+    "InvoiceUid": {
+      "description": "Invoice uid (shortid, up to 255 characters in the database).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "examples": [
+        "F28WujS5X"
+      ]
+    },
+    "AccountId": {
+      "description": "Anypay account id (integer primary key). Present when the invoice belongs to an account.",
+      "type": "integer",
+      "minimum": 1,
+      "examples": [
+        1177
+      ]
+    },
+    "AppId": {
+      "description": "Anypay app id (integer primary key). Present when the invoice was created by an app.",
+      "type": "integer",
+      "minimum": 1,
+      "examples": [
+        160
+      ]
+    },
+    "Chain": {
+      "description": "Chain the payment was made on (BTC, BSV, BCH, DOGE, ETH, ...). The set of chains grows, so it is not an enum.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "examples": [
+        "BSV"
+      ]
+    },
+    "Currency": {
+      "description": "Currency or token ticker of the payment or quote (BTC, BSV, USD, USDC, ...).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "examples": [
+        "BSV"
+      ]
+    },
+    "TxId": {
+      "description": "Canonical payment id: the transaction id on the payment's chain. Legacy payloads call this `hash`; only the legacy normalizer accepts that name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "examples": [
+        "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f"
+      ]
+    },
+    "Quote": {
+      "description": "The invoice price. Canonical key is `amount` (approved decision D3); the server's current `value` key is accepted only by the legacy normalizer.",
+      "type": "object",
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        }
+      }
+    },
+    "Confirmation": {
+      "description": "The block that confirmed a payment.",
+      "type": "object",
+      "required": [
+        "hash",
+        "height"
+      ],
+      "properties": {
+        "hash": {
+          "description": "Block hash.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "height": {
+          "description": "Block height.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

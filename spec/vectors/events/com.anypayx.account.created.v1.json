@@ -1,0 +1,13 @@
+{
+  "specversion": "1.0",
+  "id": "vec-account-created-001",
+  "source": "/anypay/api",
+  "type": "com.anypayx.account.created.v1",
+  "time": "2026-12-02T21:15:00Z",
+  "subject": "1177",
+  "datacontenttype": "application/json",
+  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.account.created.v1.json",
+  "data": {
+    "account_id": 1177
+  }
+}

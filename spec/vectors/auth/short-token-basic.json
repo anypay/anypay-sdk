@@ -1,0 +1,15 @@
+{
+  "kind": "auth",
+  "id": "auth-short-token-basic",
+  "description": "A short legacy token uid is encoded the same way; no padding rules change.",
+  "source": "src/server/auth/token.ts:32 (validateToken), openapi components.securitySchemes.accessToken",
+  "input": {
+    "scheme": "accessToken",
+    "username": "abc123",
+    "password": ""
+  },
+  "expected": {
+    "header": "Authorization",
+    "value": "Basic YWJjMTIzOg=="
+  }
+}

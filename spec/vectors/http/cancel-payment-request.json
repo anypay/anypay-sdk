@@ -1,0 +1,20 @@
+{
+  "kind": "http",
+  "id": "http-cancel-payment-request",
+  "description": "Cancel a payment request created by the same app.",
+  "source": "src/server/v0/server.ts:363",
+  "operation": "cancelPaymentRequest",
+  "request": {
+    "method": "DELETE",
+    "path": "/r/F28WujS5X",
+    "headers": {
+      "Authorization": "Basic MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGExOg=="
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true
+    }
+  }
+}

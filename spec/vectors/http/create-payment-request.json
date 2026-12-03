@@ -1,0 +1,62 @@
+{
+  "kind": "http",
+  "id": "http-create-payment-request",
+  "description": "POST /r with a one-entry template array (the server iterates it; a single object fails), a decimal-string amount, and options.webhook_url, options.redirect_url and options.memo, which the handler stores on the invoice. Do not send options.webhook or options.redirect: the route accepts them but nothing stores them.",
+  "source": "src/server/v0/server.ts:334",
+  "operation": "createPaymentRequest",
+  "request": {
+    "method": "POST",
+    "path": "/r",
+    "headers": {
+      "Authorization": "Basic MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGExOg==",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "template": [
+        {
+          "currency": "BSV",
+          "to": [
+            {
+              "address": "1BoatSLRHtKNngkdXEeobR76b53LETtpyT",
+              "amount": "0.001",
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "webhook_url": "https://merchant.example/anypay/webhook",
+        "redirect_url": "https://merchant.example/thanks",
+        "memo": "Order 1042",
+        "metadata": {
+          "order": "1042"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "id": 5012,
+      "app_id": 160,
+      "template": [
+        {
+          "currency": "BSV",
+          "to": [
+            {
+              "address": "1BoatSLRHtKNngkdXEeobR76b53LETtpyT",
+              "amount": "0.001",
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "invoice_uid": "F28WujS5X",
+      "uri": "pay:?r=https://api.anypayx.com/r/F28WujS5X",
+      "webpage_url": "https://anypayx.com/i/F28WujS5X",
+      "status": "unpaid",
+      "createdAt": "2026-12-02T21:15:00.000Z",
+      "updatedAt": "2026-12-02T21:15:00.000Z"
+    }
+  }
+}

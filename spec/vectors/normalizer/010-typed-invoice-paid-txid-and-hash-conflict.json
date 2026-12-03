@@ -1,0 +1,26 @@
+{
+  "description": "payment.txid and payment.hash both present and different: error.",
+  "depends_on": [
+    "D-1"
+  ],
+  "input": {
+    "topic": "invoice.paid",
+    "payload": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "paid"
+      },
+      "payment": {
+        "chain": "BSV",
+        "currency": "BSV",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "hash": "25178f6ce43fc35cb1e5ac1d2936d89cea9cb6b98091d168c9ee5163914ba944",
+        "status": "paid"
+      }
+    }
+  },
+  "expected": {
+    "kind": "error",
+    "code": "conflicting-fields"
+  }
+}

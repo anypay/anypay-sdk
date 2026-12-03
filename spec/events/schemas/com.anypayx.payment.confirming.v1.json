@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirming.v1.json",
+  "title": "Payment confirming (v1)",
+  "description": "Data for com.anypayx.payment.confirming.v1. Fires when a payment transaction has been accepted and broadcast but is not yet confirmed on chain. Server today: lib/pay/json_v2/protocol.ts, wire topic payment.confirming.",
+  "type": "object",
+  "required": [
+    "invoice",
+    "payment"
+  ],
+  "properties": {
+    "invoice": {
+      "type": "object",
+      "required": [
+        "uid",
+        "status"
+      ],
+      "properties": {
+        "uid": {
+          "$ref": "common.v1.json#/$defs/InvoiceUid"
+        },
+        "status": {
+          "const": "confirming"
+        },
+        "external_id": {
+          "description": "Merchant's own reference for the invoice (for example a WooCommerce order id), as given at creation. Optional; the server stores it on the invoice row (invoices.external_id) and the legacy flat webhook carries it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "required": [
+        "chain",
+        "currency",
+        "txid",
+        "status"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "common.v1.json#/$defs/Chain"
+        },
+        "currency": {
+          "$ref": "common.v1.json#/$defs/Currency"
+        },
+        "txid": {
+          "$ref": "common.v1.json#/$defs/TxId"
+        },
+        "status": {
+          "const": "confirming"
+        }
+      }
+    },
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "app_id": {
+      "$ref": "common.v1.json#/$defs/AppId"
+    }
+  },
+  "examples": [
+    {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "confirming"
+      },
+      "payment": {
+        "chain": "BSV",
+        "currency": "BSV",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "confirming"
+      },
+      "account_id": 1177,
+      "app_id": 160
+    }
+  ]
+}

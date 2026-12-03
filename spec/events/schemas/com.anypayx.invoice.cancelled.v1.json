@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.cancelled.v1.json",
+  "title": "Invoice cancelled (v1)",
+  "description": "Data for com.anypayx.invoice.cancelled.v1. Fires when an unpaid invoice is cancelled. Server today: lib/invoices.ts cancelInvoice, wire topic invoice.cancelled.",
+  "type": "object",
+  "required": [
+    "invoice"
+  ],
+  "properties": {
+    "invoice": {
+      "type": "object",
+      "required": [
+        "uid",
+        "status"
+      ],
+      "properties": {
+        "uid": {
+          "$ref": "common.v1.json#/$defs/InvoiceUid"
+        },
+        "status": {
+          "const": "cancelled"
+        },
+        "external_id": {
+          "description": "Merchant's own reference for the invoice (for example a WooCommerce order id), as given at creation. Optional; the server stores it on the invoice row (invoices.external_id) and the legacy flat webhook carries it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      }
+    },
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "app_id": {
+      "$ref": "common.v1.json#/$defs/AppId"
+    }
+  },
+  "examples": [
+    {
+      "invoice": {
+        "uid": "s5hBTSIN2",
+        "status": "cancelled"
+      },
+      "account_id": 1177,
+      "app_id": 160
+    }
+  ]
+}

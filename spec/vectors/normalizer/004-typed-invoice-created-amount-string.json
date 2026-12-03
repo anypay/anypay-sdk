@@ -1,0 +1,37 @@
+{
+  "description": "Already canonical names and a decimal string: copied unchanged (the AsyncAPI form, quote.amount).",
+  "depends_on": [
+    "D3",
+    "D-3"
+  ],
+  "input": {
+    "topic": "invoice.created",
+    "payload": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "amount": "0.01",
+          "currency": "USD"
+        }
+      }
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.invoice.created.v1",
+    "source": "/anypay/api",
+    "subject": "F28WujS5X",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.created.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "amount": "0.01",
+          "currency": "USD"
+        }
+      }
+    }
+  }
+}

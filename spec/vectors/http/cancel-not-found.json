@@ -1,0 +1,22 @@
+{
+  "kind": "http",
+  "id": "http-cancel-not-found",
+  "description": "Unknown uid (or another account's invoice): 404 Boom body.",
+  "source": "src/server/v0/plugins/merchant_app.ts:180",
+  "operation": "cancelInvoice",
+  "request": {
+    "method": "DELETE",
+    "path": "/invoices/doesnotexist",
+    "headers": {
+      "Authorization": "Basic MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxOg=="
+    }
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Not Found"
+    }
+  }
+}

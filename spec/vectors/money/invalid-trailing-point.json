@@ -1,0 +1,12 @@
+{
+  "kind": "money",
+  "id": "money-invalid-trailing-point",
+  "description": "'1.' is not a canonical decimal string and must be rejected.",
+  "source": "events common.v1.json Decimal pattern",
+  "input": {
+    "canonical": "1."
+  },
+  "expected": {
+    "error": "invalid_decimal"
+  }
+}

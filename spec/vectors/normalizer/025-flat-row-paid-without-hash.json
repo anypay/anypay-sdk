@@ -1,0 +1,32 @@
+{
+  "description": "A paid flat row with no hash cannot fill payment.txid, so the result fails the v1 schema.",
+  "depends_on": [
+    "D-1"
+  ],
+  "input": {
+    "id": 90211,
+    "uid": "TJBAW97r_",
+    "status": "paid",
+    "amount": 0.00213,
+    "currency": "BSV",
+    "denomination_amount": 1.5,
+    "denomination_currency": "USD",
+    "hash": null,
+    "output_hash": null,
+    "invoice_amount_paid": 0.00213,
+    "external_id": "wc-order-1201",
+    "account_id": 1026,
+    "webhook_url": "https://merchant.example/?wc-api=wc_gateway_anypay",
+    "secret": "",
+    "access_token": "",
+    "email": "buyer@example.com",
+    "headers": {
+      "x-test": "1"
+    },
+    "createdAt": "2026-12-02T21:14:00.000Z"
+  },
+  "expected": {
+    "kind": "error",
+    "code": "schema-invalid"
+  }
+}

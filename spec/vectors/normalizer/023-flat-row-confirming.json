@@ -1,0 +1,48 @@
+{
+  "description": "Flat row with status confirming becomes payment.confirming.",
+  "depends_on": [
+    "D-1"
+  ],
+  "input": {
+    "id": 90211,
+    "uid": "TJBAW97r_",
+    "status": "confirming",
+    "amount": 0.00213,
+    "currency": "BTC",
+    "denomination_amount": 1.5,
+    "denomination_currency": "USD",
+    "hash": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+    "output_hash": null,
+    "invoice_amount_paid": 0.00213,
+    "external_id": "wc-order-1201",
+    "account_id": 1026,
+    "webhook_url": "https://merchant.example/?wc-api=wc_gateway_anypay",
+    "secret": "",
+    "access_token": "",
+    "email": "buyer@example.com",
+    "headers": {
+      "x-test": "1"
+    },
+    "createdAt": "2026-12-02T21:14:00.000Z"
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.payment.confirming.v1",
+    "source": "/anypay/api",
+    "subject": "TJBAW97r_",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirming.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "confirming"
+      },
+      "payment": {
+        "chain": "BTC",
+        "currency": "BTC",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "confirming"
+      },
+      "account_id": 1026
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "uri",
+  "id": "uri-bch",
+  "description": "Payment URI for an invoice paid on BCH. Clients build the canonical pay: form (D3); the server's invoice.uri may use a coin scheme.",
+  "source": "src/lib/uri.ts:42 (computeInvoiceURI)",
+  "input": {
+    "uid": "F28WujS5X",
+    "chain": "BCH",
+    "base": "https://api.anypayx.com"
+  },
+  "expected": {
+    "canonical": "pay:?r=https://api.anypayx.com/r/F28WujS5X",
+    "server": "bitcoincash:?r=https://api.anypayx.com/r/F28WujS5X"
+  }
+}

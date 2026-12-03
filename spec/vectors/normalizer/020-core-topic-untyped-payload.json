@@ -1,0 +1,33 @@
+{
+  "description": "A raw payments row published under a core topic (confirmations.ts, blockcypher.ts) has no invoice object. Passed through raw, not forced into the schema.",
+  "depends_on": [],
+  "input": {
+    "topic": "payment.confirmed",
+    "payload": {
+      "id": 5521,
+      "invoice_uid": "TJBAW97r_",
+      "chain": "BCH",
+      "currency": "BCH",
+      "txid": "25178f6ce43fc35cb1e5ac1d2936d89cea9cb6b98091d168c9ee5163914ba944",
+      "status": "confirmed",
+      "confirmation_hash": "00000000000000000017fd1ddac3f5596e49bceb4aa72a4b156f85df9c75a969"
+    }
+  },
+  "expected": {
+    "kind": "raw",
+    "reason": "untyped-payload",
+    "topic": "payment.confirmed",
+    "raw": {
+      "topic": "payment.confirmed",
+      "payload": {
+        "id": 5521,
+        "invoice_uid": "TJBAW97r_",
+        "chain": "BCH",
+        "currency": "BCH",
+        "txid": "25178f6ce43fc35cb1e5ac1d2936d89cea9cb6b98091d168c9ee5163914ba944",
+        "status": "confirmed",
+        "confirmation_hash": "00000000000000000017fd1ddac3f5596e49bceb4aa72a4b156f85df9c75a969"
+      }
+    }
+  }
+}

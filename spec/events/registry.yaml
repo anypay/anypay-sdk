@@ -1,0 +1,209 @@
+# Anypay CloudEvents registry.
+#
+# This is the one place every Anypay event type is registered. It is validated
+# against events/registry.schema.json and linted by `npm run events:lint`
+# (tools/lint-events.mjs). See "Adding an event" in the README.
+#
+# Naming: com.anypayx.<resource>.<action>.v<N> (reverse DNS, past tense, versioned).
+# The namespace is always com.anypayx, never com.anypay or a bare anypay. prefix.
+# legacy_topic is the server's wire topic today; the legacy webhook normalizer
+# (docs/legacy-webhook-normalizer.md) uses it to map topics to types.
+#
+# Each event data schema lives in events/schemas/<type>.json and its $id (and the
+# envelope `dataschema`) must equal schema_base_url plus the file name.
+
+# Proposed base URL; to be confirmed in issue 014 (see issue 3).
+schema_base_url: https://anypayx.com/docs/cloud-events-json-schemas/schemas/
+
+# Action words that are allowed even though they are not past tense. Keep this
+# list short and justify each entry in the PR that adds it.
+#   confirming: in-progress state of a payment, fixed by issue 4.
+naming_exceptions:
+  - confirming
+
+# Schema files in events/schemas that are shared by event schemas and are not
+# event types themselves.
+shared_schemas:
+  - common.v1.json
+
+events:
+  - type: com.anypayx.invoice.created.v1
+    legacy_topic: invoice.created
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypayx.invoice.created.v1.json
+    schema_version: 1
+    status: draft
+    description: An invoice was created. Quote uses amount as a decimal string (D3).
+    fires_when: When an invoice is created and saved with status unpaid (createInvoice in anypay/anypay).
+  - type: com.anypayx.invoice.paid.v1
+    legacy_topic: invoice.paid
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - anypay-woocommerce
+      - merchant webhook receivers
+    schema: com.anypayx.invoice.paid.v1.json
+    schema_version: 1
+    status: draft
+    description: An invoice was paid. The payment id is txid; legacy hash is normalizer-only.
+    fires_when: When an invoice is paid by a transaction the server accepted (completePayment in anypay/anypay).
+  - type: com.anypayx.invoice.cancelled.v1
+    legacy_topic: invoice.cancelled
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypayx.invoice.cancelled.v1.json
+    schema_version: 1
+    status: draft
+    description: An unpaid invoice was cancelled.
+    fires_when: When an unpaid invoice is cancelled (cancelInvoice in anypay/anypay).
+  - type: com.anypayx.payment.confirming.v1
+    legacy_topic: payment.confirming
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypayx.payment.confirming.v1.json
+    schema_version: 1
+    status: draft
+    description: A payment was accepted and is waiting for a block confirmation.
+    fires_when: When a payment transaction is accepted and broadcast but not yet confirmed on chain.
+  - type: com.anypayx.payment.confirmed.v1
+    legacy_topic: payment.confirmed
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypayx.payment.confirmed.v1.json
+    schema_version: 1
+    status: draft
+    description: A payment was confirmed in a block.
+    fires_when: When a payment is confirmed in a block and the invoice becomes paid.
+  - type: com.anypayx.payment.failed.v1
+    legacy_topic: payment.failed
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypayx.payment.failed.v1.json
+    schema_version: 1
+    status: deprecated
+    description: Deprecated by D-5, use payment.reverted. A payment failed or was reverted. No server publisher.
+    fires_when: When a payment fails or is reverted and the invoice returns to unpaid. No server publisher yet.
+  - type: com.anypayx.price.updated.v1
+    source: /anypay/prices
+    subject: Currency pair as <currency>/<base_currency>
+    producers:
+      - anypay/anypay
+    consumers:
+      - WebSocket clients of prices.subscribe
+    schema: com.anypayx.price.updated.v1.json
+    schema_version: 1
+    status: draft
+    description: A stored price for a currency pair changed. Decimals are strings.
+    fires_when: When the price job stores a new price for a pair (setPrice in anypay/anypay, lib/prices/index.ts).
+  - type: com.anypayx.payment.reverted.v1
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.payment.reverted.v1.json
+    schema_version: 1
+    status: draft
+    description: An accepted payment was reverted on chain and the invoice is unpaid again. Replaces payment.failed (D-5).
+    fires_when: When an EVM receipt shows the payment reverted (revertPayment, lib/confirmations.ts).
+  - type: com.anypayx.address.set.v1
+    source: /anypay/api
+    subject: Account id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.address.set.v1.json
+    schema_version: 1
+    status: draft
+    description: An account set its receiving address for a chain and currency. No view_key, paymail or note.
+    fires_when: When an account sets or replaces a receiving address (setAddress in anypay/anypay, lib/core.ts).
+  - type: com.anypayx.address.removed.v1
+    source: /anypay/api
+    subject: Account id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.address.removed.v1.json
+    schema_version: 1
+    status: draft
+    description: An account removed its receiving address for a chain and currency.
+    fires_when: When an unlocked receiving address is removed (unsetAddress in anypay/anypay, lib/core.ts).
+  - type: com.anypayx.account.created.v1
+    source: /anypay/api
+    subject: Account id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.account.created.v1.json
+    schema_version: 1
+    status: draft
+    description: A new account was registered. Carries the account id only, never the email address.
+    fires_when: When a new account is registered (registerAccount in anypay/anypay, lib/accounts/registration.ts).
+  - type: com.anypayx.refund.paid.v1
+    source: /anypay/api
+    subject: Original invoice uid
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.refund.paid.v1.json
+    schema_version: 1
+    status: draft
+    description: The refund for an invoice was paid. No refund destination address.
+    fires_when: When a refund invoice is paid (refunds actor, actors/refunds/actor.ts in anypay/anypay).
+  - type: com.anypayx.webhook.sent.v1
+    source: /anypay/api
+    subject: Invoice uid when the webhook is about an invoice, otherwise the webhook id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.webhook.sent.v1.json
+    schema_version: 1
+    status: draft
+    description: A webhook delivery succeeded. No URL, payload or response body.
+    fires_when: When a webhook POST returns a success response (sendWebhook in anypay/anypay, lib/webhooks.ts).
+  - type: com.anypayx.webhook.failed.v1
+    source: /anypay/api
+    subject: Invoice uid when the webhook is about an invoice, otherwise the webhook id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.webhook.failed.v1.json
+    schema_version: 1
+    status: draft
+    description: A webhook delivery failed. No URL, payload, response body or error text.
+    fires_when: When a webhook POST throws or returns an error response (sendWebhook in anypay/anypay, lib/webhooks.ts).

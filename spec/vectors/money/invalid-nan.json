@@ -1,0 +1,12 @@
+{
+  "kind": "money",
+  "id": "money-invalid-nan",
+  "description": "'NaN' is not a canonical decimal string and must be rejected.",
+  "source": "events common.v1.json Decimal pattern",
+  "input": {
+    "canonical": "NaN"
+  },
+  "expected": {
+    "error": "invalid_decimal"
+  }
+}

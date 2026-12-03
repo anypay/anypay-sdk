@@ -1,0 +1,24 @@
+{
+  "specversion": "1.0",
+  "id": "vec-invoice-paid-001",
+  "source": "/anypay/api",
+  "type": "com.anypayx.invoice.paid.v1",
+  "time": "2026-12-02T21:15:00Z",
+  "subject": "F28WujS5X",
+  "datacontenttype": "application/json",
+  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.paid.v1.json",
+  "data": {
+    "invoice": {
+      "uid": "F28WujS5X",
+      "status": "paid"
+    },
+    "payment": {
+      "chain": "BSV",
+      "currency": "BSV",
+      "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+      "status": "confirming"
+    },
+    "account_id": 1177,
+    "app_id": 160
+  }
+}

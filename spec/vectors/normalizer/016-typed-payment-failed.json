@@ -1,0 +1,41 @@
+{
+  "description": "payment.failed maps one to one. No server code publishes it today (D-5).",
+  "depends_on": [
+    "D-1",
+    "D-5"
+  ],
+  "input": {
+    "topic": "payment.failed",
+    "payload": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "unpaid"
+      },
+      "payment": {
+        "chain": "BSV",
+        "currency": "BSV",
+        "hash": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "failed"
+      }
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.payment.failed.v1",
+    "source": "/anypay/api",
+    "subject": "TJBAW97r_",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.failed.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "unpaid"
+      },
+      "payment": {
+        "chain": "BSV",
+        "currency": "BSV",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "failed"
+      }
+    }
+  }
+}

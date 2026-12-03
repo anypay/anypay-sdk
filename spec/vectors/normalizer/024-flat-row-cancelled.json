@@ -1,0 +1,40 @@
+{
+  "description": "Flat row with status cancelled becomes invoice.cancelled.",
+  "depends_on": [],
+  "input": {
+    "id": 90211,
+    "uid": "TJBAW97r_",
+    "status": "cancelled",
+    "amount": 0.00213,
+    "currency": "BSV",
+    "denomination_amount": 1.5,
+    "denomination_currency": "USD",
+    "hash": null,
+    "output_hash": null,
+    "invoice_amount_paid": null,
+    "external_id": "wc-order-1201",
+    "account_id": 1026,
+    "webhook_url": "https://merchant.example/?wc-api=wc_gateway_anypay",
+    "secret": "",
+    "access_token": "",
+    "email": "buyer@example.com",
+    "headers": {
+      "x-test": "1"
+    },
+    "createdAt": "2026-12-02T21:14:00.000Z"
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.invoice.cancelled.v1",
+    "source": "/anypay/api",
+    "subject": "TJBAW97r_",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.cancelled.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "cancelled"
+      },
+      "account_id": 1026
+    }
+  }
+}

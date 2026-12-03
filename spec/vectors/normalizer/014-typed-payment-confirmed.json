@@ -1,0 +1,50 @@
+{
+  "description": "payment.confirmed keeps confirmation.hash, which is a block hash and is not renamed.",
+  "depends_on": [
+    "D-1"
+  ],
+  "input": {
+    "topic": "payment.confirmed",
+    "payload": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "paid"
+      },
+      "payment": {
+        "chain": "BCH",
+        "currency": "BCH",
+        "hash": "25178f6ce43fc35cb1e5ac1d2936d89cea9cb6b98091d168c9ee5163914ba944",
+        "status": "confirmed"
+      },
+      "confirmation": {
+        "hash": "00000000000000000017fd1ddac3f5596e49bceb4aa72a4b156f85df9c75a969",
+        "height": 693756
+      },
+      "account_id": 1026
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.payment.confirmed.v1",
+    "source": "/anypay/api",
+    "subject": "TJBAW97r_",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirmed.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "paid"
+      },
+      "payment": {
+        "chain": "BCH",
+        "currency": "BCH",
+        "txid": "25178f6ce43fc35cb1e5ac1d2936d89cea9cb6b98091d168c9ee5163914ba944",
+        "status": "confirmed"
+      },
+      "confirmation": {
+        "hash": "00000000000000000017fd1ddac3f5596e49bceb4aa72a4b156f85df9c75a969",
+        "height": 693756
+      },
+      "account_id": 1026
+    }
+  }
+}

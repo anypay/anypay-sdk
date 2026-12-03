@@ -1,0 +1,12 @@
+{
+  "kind": "money",
+  "id": "money-invalid-exponent",
+  "description": "'1e-2' is not a canonical decimal string and must be rejected.",
+  "source": "events common.v1.json Decimal pattern",
+  "input": {
+    "canonical": "1e-2"
+  },
+  "expected": {
+    "error": "invalid_decimal"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.refund.paid.v1.json",
+  "title": "Refund paid (v1)",
+  "description": "Data for com.anypayx.refund.paid.v1. Fires when the refund invoice for an earlier invoice is paid. Server today: actors/refunds/actor.ts, log.info('refund.paid', <Refunds row> + account_id + invoice_uid). v1 drops the refund destination address (the payer's address) and the row id and timestamps.",
+  "type": "object",
+  "required": [
+    "refund"
+  ],
+  "properties": {
+    "refund": {
+      "type": "object",
+      "required": [
+        "original_invoice_uid",
+        "refund_invoice_uid",
+        "txid",
+        "status"
+      ],
+      "properties": {
+        "original_invoice_uid": {
+          "$ref": "common.v1.json#/$defs/InvoiceUid"
+        },
+        "refund_invoice_uid": {
+          "$ref": "common.v1.json#/$defs/InvoiceUid"
+        },
+        "txid": {
+          "$ref": "common.v1.json#/$defs/TxId"
+        },
+        "status": {
+          "const": "paid"
+        }
+      },
+      "propertyNames": {
+        "description": "Never carries these server fields (secrets or personal data): address.",
+        "not": {
+          "enum": [
+            "address"
+          ]
+        }
+      }
+    },
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    }
+  },
+  "examples": [
+    {
+      "refund": {
+        "original_invoice_uid": "F28WujS5X",
+        "refund_invoice_uid": "R7kq2LmP1",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "paid"
+      },
+      "account_id": 1177
+    }
+  ]
+}

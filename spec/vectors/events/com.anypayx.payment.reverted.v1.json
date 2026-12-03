@@ -1,0 +1,24 @@
+{
+  "specversion": "1.0",
+  "id": "vec-payment-reverted-001",
+  "source": "/anypay/api",
+  "type": "com.anypayx.payment.reverted.v1",
+  "time": "2026-12-02T21:15:00Z",
+  "subject": "F28WujS5X",
+  "datacontenttype": "application/json",
+  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.reverted.v1.json",
+  "data": {
+    "invoice": {
+      "uid": "F28WujS5X",
+      "status": "unpaid"
+    },
+    "payment": {
+      "chain": "MATIC",
+      "currency": "USDC",
+      "txid": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+      "status": "failed"
+    },
+    "account_id": 1177,
+    "app_id": 160
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "description": "Fields that the canonical schema does not define (memo, webhook_url) are dropped, so the output is the same for every server version.",
+  "depends_on": [],
+  "input": {
+    "topic": "invoice.created",
+    "payload": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "memo": "order 42",
+        "webhook_url": "https://merchant.example/hook",
+        "quote": {
+          "value": 5,
+          "currency": "USD"
+        }
+      },
+      "account_id": 1177
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.invoice.created.v1",
+    "source": "/anypay/api",
+    "subject": "F28WujS5X",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.created.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "amount": "5",
+          "currency": "USD"
+        }
+      },
+      "account_id": 1177
+    }
+  }
+}

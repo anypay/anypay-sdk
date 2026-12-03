@@ -1,0 +1,12 @@
+{
+  "description": "A JSON array is not a webhook body.",
+  "depends_on": [],
+  "input": [
+    1,
+    2
+  ],
+  "expected": {
+    "kind": "error",
+    "code": "unrecognized-shape"
+  }
+}

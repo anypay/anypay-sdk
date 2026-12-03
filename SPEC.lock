@@ -1,0 +1,5 @@
+# Contract snapshot this library is built from. Written by scripts/sync-spec.sh.
+repository: https://github.com/anypay/anypay-spec
+ref: main@f5b9921
+commit: f5b9921dddb6d2fde4994f0cec6cd0980a132fab
+synced: 2026-12-03T02:03:09Z

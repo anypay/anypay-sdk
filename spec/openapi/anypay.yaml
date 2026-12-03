@@ -1,0 +1,1714 @@
+openapi: 3.1.0
+info:
+  title: Anypay API
+  version: 0.1.0
+  summary: REST contract of the Anypay server, extracted from its route definitions.
+  description: |
+    This document describes what the Anypay server (`anypay/anypay`, read at commit `cc33554`) actually does,
+    not what it should do. It was written by reading the Hapi route definitions and their handlers.
+
+    - `x-source` on every operation names the route definition as `file:line`, relative to `src/server/` in
+      `anypay/anypay`.
+    - `x-anypay-compat` records a place where the server and the existing clients, the route's own response
+      schema, or the canonical event contract disagree. The server's behavior is what is documented.
+    - `x-anypay-unknown: true` marks something that could not be settled from code alone (needs a live capture).
+
+    Money: the REST API returns amounts as JSON numbers today. The canonical event contract (`events/`) uses
+    decimal strings (decision D3). Clients must parse REST amounts as decimals, never binary floats.
+
+    Validation: the shared `failAction` (`src/server/handlers.ts:10`) is `log`, and most routes use it or `log`
+    directly. Request and response schemas in the routes are therefore logged, not enforced: a body that breaks
+    the request schema reaches the handler, and a response that breaks the response schema is still sent. The
+    request schemas here are what the routes declare; send only valid bodies.
+
+    Errors: most handlers return a Hapi Boom body (`BoomError`). Some return `{"error": "<message>"}`
+    (`SimpleError`). A thrown `Error` becomes a 500 Boom body whose `message` is generic.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://api.anypayx.com
+    description: Production (host from the server's hapi-swagger configuration, `v0/server.ts:270`)
+tags:
+  - name: invoices
+    description: Create, read, list and cancel invoices.
+  - name: payment-requests
+    description: App-scoped payment requests (`POST /r`), which create an invoice from a template.
+  - name: payment-protocol
+    description: Wallet-facing payment protocol (JSON Payment Protocol v2, BIP70, BIP270).
+  - name: prices
+    description: Prices, conversions and supported coins.
+  - name: webhooks
+    description: Webhook delivery records and manual delivery attempts.
+  - name: accounts
+    description: Registration, login, access tokens and the authenticated account.
+  - name: addresses
+    description: Receiving addresses of the authenticated account.
+  - name: events
+    description: Stored server events for an account or an invoice.
+security: []
+
+paths:
+  /api/v1/invoices:
+    post:
+      tags: [invoices]
+      operationId: createInvoice
+      summary: Create an invoice (access token)
+      description: Creates an invoice payable by any coin enabled on the account. Primitive P4.
+      x-source: v0/plugins/merchant_app.ts:113
+      security:
+        - accessToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvoiceRequest'
+            example:
+              amount: '10.5'
+              currency: USD
+              external_id: wc-order-1042
+              webhook_url: https://merchant.example/anypay/webhook
+      responses:
+        '200':
+          description: 'Invoice created. The route''s response schema is enforced with `failAction: log` only.'
+          x-anypay-compat: >-
+            The handler returns 200, not 201. `invoice.currency` is the invoice's `denomination` column. The
+            handler also returns a top-level `uid` that the route's response schema does not declare.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invoice, uid]
+                properties:
+                  invoice:
+                    $ref: '#/components/schemas/CreatedInvoice'
+                  uid:
+                    $ref: '#/components/schemas/InvoiceUid'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /invoices:
+    get:
+      tags: [invoices]
+      operationId: listInvoices
+      summary: List invoices (access token)
+      description: Lists invoices, newest first is not guaranteed (no order clause). Primitive P4 (list).
+      x-source: v0/plugins/merchant_app.ts:10
+      x-anypay-compat: >-
+        Clients expect only the authenticated account's invoices. Account scoping is not visible in the handler
+        (`v0/handlers/invoices.ts` `index`) and is under review; do not rely on this route until it is confirmed.
+      x-anypay-unknown: true
+      security:
+        - accessToken: []
+      parameters:
+        - $ref: '#/components/parameters/Limit100'
+        - $ref: '#/components/parameters/Offset'
+        - name: start_date_created
+          in: query
+          description: Only invoices created at or after this date.
+          schema:
+            type: string
+            format: date-time
+        - name: end_date_created
+          in: query
+          description: >-
+            Only invoices created before this date. If both dates are given, the handler keeps only this one
+            (the second assignment overwrites `createdAt`).
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Invoices as stored rows.
+          x-anypay-unknown: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invoices]
+                properties:
+                  invoices:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InvoiceSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [invoices]
+      operationId: createInvoiceDeprecated
+      summary: Create an invoice (deprecated v0 path)
+      deprecated: true
+      x-source: v0/plugins/merchant_app.ts:58
+      x-anypay-compat: Same input as createInvoice; returns `success`, a short `payment_options` list and `uid`.
+      security:
+        - accessToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvoiceRequest'
+      responses:
+        '200':
+          description: Invoice created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, invoice, uid]
+                properties:
+                  success:
+                    const: true
+                  uid:
+                    $ref: '#/components/schemas/InvoiceUid'
+                  invoice:
+                    type: object
+                    required: [amount, currency, status, uid, uri, createdAt, payment_options]
+                    properties:
+                      amount:
+                        $ref: '#/components/schemas/Amount'
+                      currency:
+                        type: string
+                      status:
+                        $ref: '#/components/schemas/InvoiceStatus'
+                      uid:
+                        $ref: '#/components/schemas/InvoiceUid'
+                      uri:
+                        $ref: '#/components/schemas/PaymentUri'
+                      createdAt:
+                        type: string
+                        format: date-time
+                      expiresAt:
+                        type: [string, 'null']
+                        format: date-time
+                      payment_options:
+                        type: array
+                        items:
+                          type: object
+                          required: [uri, chain, currency, amount]
+                          properties:
+                            uri:
+                              $ref: '#/components/schemas/PaymentUri'
+                            chain:
+                              type: string
+                            currency:
+                              type: string
+                            amount:
+                              $ref: '#/components/schemas/Amount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /v1/api/invoices:
+    post:
+      tags: [invoices]
+      operationId: createInvoiceV1
+      summary: Create an invoice (JWT)
+      x-source: v1/routes.ts:199
+      x-anypay-compat: >-
+        Returns 201 with the stored invoice row spread into `invoice` (more fields than listed here) and a
+        top-level `payment_options` with only `uri`, `currency` and `amount`. Only the fields listed are part of
+        the contract. The request also accepts `metadata`, which the handler does not store.
+      security:
+        - bearerJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/CreateInvoiceRequest'
+                - type: object
+                  properties:
+                    metadata:
+                      type: object
+      responses:
+        '201':
+          description: Invoice created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invoice, payment_options]
+                properties:
+                  invoice:
+                    type: object
+                    required: [uid, status, amount, currency]
+                    properties:
+                      uid:
+                        $ref: '#/components/schemas/InvoiceUid'
+                      status:
+                        $ref: '#/components/schemas/InvoiceStatus'
+                      amount:
+                        $ref: '#/components/schemas/Amount'
+                      currency:
+                        type: string
+                      uri:
+                        $ref: '#/components/schemas/PaymentUri'
+                      external_id:
+                        type: [string, 'null']
+                  payment_options:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        uri:
+                          type: string
+                        currency:
+                          type: string
+                        amount:
+                          $ref: '#/components/schemas/Amount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/invoices/{invoice_id}:
+    get:
+      tags: [invoices]
+      operationId: getInvoice
+      summary: Get an invoice
+      description: >-
+        Public: anyone with the uid can read the invoice. An expired unpaid invoice is refreshed (new payment
+        options) before it is returned. Primitive P5.
+      x-source: v0/server.ts:434
+      parameters:
+        - name: invoice_id
+          in: path
+          required: true
+          description: The invoice uid (the parameter is named `invoice_id` in the route).
+          schema:
+            $ref: '#/components/schemas/InvoiceUid'
+      responses:
+        '200':
+          description: The invoice.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '500':
+          description: >-
+            Unknown uid. The handler uses `findFirstOrThrow`, so a missing invoice is a 500, not a 404.
+          x-anypay-compat: Clients treat this as not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoomError'
+  /v1/api/invoices/{uid}:
+    get:
+      tags: [invoices]
+      operationId: getInvoiceV1
+      summary: Get an invoice (v1, do not use)
+      deprecated: true
+      x-source: v1/routes.ts:272
+      x-anypay-compat: >-
+        The handler reads a path parameter named `invoice_uid`, but this route names it `uid`, so the lookup does
+        not use the uid from the path. Use getInvoice. Documented only so clients know to avoid it.
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/InvoiceUid'
+      responses:
+        '200':
+          description: Not reliable, see `x-anypay-compat`.
+          x-anypay-unknown: true
+        '404':
+          $ref: '#/components/responses/SimpleNotFound'
+  /invoices/{uid}:
+    delete:
+      tags: [invoices]
+      operationId: cancelInvoice
+      summary: Cancel an invoice (access token)
+      description: Cancels an unpaid invoice of the authenticated account. Primitive P6.
+      x-source: v0/plugins/merchant_app.ts:180
+      security:
+        - accessToken: []
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/InvoiceUid'
+      responses:
+        '200':
+          description: Cancelled. The body echoes the lookup with `status` set.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uid, account_id, status]
+                properties:
+                  uid:
+                    $ref: '#/components/schemas/InvoiceUid'
+                  account_id:
+                    type: integer
+                  status:
+                    const: cancelled
+        '404':
+          description: No invoice with this uid on the authenticated account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoomError'
+        '500':
+          description: Already cancelled. The handler throws a plain Error (`invoice already cancelled`).
+          x-anypay-compat: Clients should treat a 500 on cancel as "already cancelled" only after a re-read.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoomError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /invoices/{invoice_uid}/notes:
+    post:
+      tags: [invoices]
+      operationId: createInvoiceNote
+      summary: Add a note to an invoice
+      x-source: v0/plugins/merchant_app.ts:41
+      security:
+        - accessToken: []
+      parameters:
+        - $ref: '#/components/parameters/InvoiceUidPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note:
+                  type: string
+      responses:
+        '200':
+          description: Note stored.
+          x-anypay-unknown: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /invoices/{invoice_uid}/payment_options:
+    get:
+      tags: [invoices]
+      operationId: getInvoicePaymentOptions
+      summary: List an invoice's payment options (public)
+      x-source: v0/plugins/merchant_app.ts:409
+      parameters:
+        - $ref: '#/components/parameters/InvoiceUidPath'
+      responses:
+        '200':
+          description: Payment options.
+          x-anypay-unknown: true
+  /api/v1/invoices/{uid}/confirm:
+    get:
+      tags: [invoices]
+      operationId: confirmInvoice
+      summary: Trigger a confirmation check for an invoice
+      description: Asks the server to look up the payment's confirmation now. Public. Uses GET for an action.
+      x-source: routes/invoices/confirm.ts:6
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/InvoiceUid'
+      responses:
+        '200':
+          description: Check ran.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success]
+                properties:
+                  success:
+                    const: true
+                  payment:
+                    type: [object, 'null']
+                  confirmation:
+                    type: [object, 'null']
+        '500':
+          description: The check failed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, error]
+                properties:
+                  success:
+                    const: false
+                  error:
+                    const: Failed to confirm invoice
+  /v1/api/invoices/{invoice_uid}/payment:
+    get:
+      tags: [invoices]
+      operationId: getInvoicePayment
+      summary: Get the payment for an invoice
+      x-source: v1/routes.ts:290
+      security:
+        - bearerJwt: []
+      parameters:
+        - $ref: '#/components/parameters/InvoiceUidPath'
+      responses:
+        '200':
+          description: The payment.
+          x-anypay-unknown: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/api/invoices/{invoice_uid}/events:
+    get:
+      tags: [events]
+      operationId: listInvoiceEvents
+      summary: List stored events for an invoice
+      x-source: v1/routes.ts:304
+      x-anypay-compat: Also served at `/api/v1/invoices/{invoice_uid}/events` (`v1/routes.ts:339`).
+      security:
+        - bearerJwt: []
+      parameters:
+        - $ref: '#/components/parameters/InvoiceUidPath'
+        - name: order
+          in: query
+          schema:
+            enum: [asc, desc]
+      responses:
+        '200':
+          description: Events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invoice_uid, events]
+                properties:
+                  invoice_uid:
+                    $ref: '#/components/schemas/InvoiceUid'
+                  events:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StoredEvent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /r:
+    post:
+      tags: [payment-requests]
+      operationId: createPaymentRequest
+      summary: Create a payment request (app token)
+      description: >-
+        Creates an invoice for an app from a template of outputs. Primitive P7. Also served at
+        `POST /payment-requests` (`v0/server.ts:378`), which accepts fewer options.
+      x-source: v0/server.ts:334
+      x-anypay-compat: >-
+        The route declares an `InvoiceResponse` body (enforced with `failAction: log` only), but the handler
+        returns the stored payment request record. The record is documented. Clients send
+        `options.webhook_url`, `options.redirect_url` and `options.memo`, which the handler reads and stores
+        (decision, 2026-12-03). The route's Joi schema instead declares `options.webhook` and `options.redirect`,
+        which are accepted but never stored. Today `webhook_url` survives only because the array `template`
+        fails the route schema and `failAction: log` passes the raw body on; if the route schema is fixed
+        without adding `webhook_url`, `redirect_url` and `memo`, the server's `stripUnknown: true` would drop
+        them.
+      security:
+        - appToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+            example:
+              template:
+                - currency: BSV
+                  to:
+                    - address: 1BoatSLRHtKNngkdXEeobR76b53LETtpyT
+                      amount: '0.001'
+                      currency: USD
+              options:
+                metadata:
+                  order: '1042'
+      responses:
+        '200':
+          description: Payment request created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentRequestRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /r/{uid}:
+    delete:
+      tags: [payment-requests]
+      operationId: cancelPaymentRequest
+      summary: Cancel a payment request (app token)
+      description: Cancels the invoice of a payment request created by the same app. Primitive P8.
+      x-source: v0/server.ts:363
+      security:
+        - appToken: []
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/InvoiceUid'
+      responses:
+        '200':
+          description: Cancelled.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success]
+                properties:
+                  success:
+                    const: true
+        '400':
+          description: >-
+            Cancel failed, or the invoice belongs to another app. The other-app case currently surfaces as a 400
+            with message `Function not implemented.` instead of a 403.
+          x-anypay-compat: Clients should not rely on a 403 for another app's invoice.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoomError'
+        '404':
+          description: Unknown uid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoomError'
+    get:
+      tags: [payment-protocol]
+      operationId: getPaymentRequest
+      summary: Get a payment request in the protocol the wallet asks for
+      description: >-
+        BIP70, BIP270 or JSON, chosen from the request headers. This is the URL inside `pay:?r=` URIs.
+      x-source: payment_requests/server.ts:97
+      x-anypay-unknown: true
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/InvoiceUid'
+      responses:
+        '200':
+          description: Payment request in the negotiated protocol.
+    post:
+      tags: [payment-protocol]
+      operationId: postPaymentProtocolR
+      summary: JSON Payment Protocol v2 step (alias of POST /i/{uid})
+      x-source: jsonV2/routes.ts:52
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/InvoiceUid'
+        - $ref: '#/components/parameters/XContentType'
+        - $ref: '#/components/parameters/XPayproVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Protocol response for the step named in `x-content-type`.
+          x-anypay-unknown: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /i/{uid}:
+    get:
+      tags: [payment-protocol]
+      operationId: listPaymentOptions
+      summary: List payment options (JSON Payment Protocol v2)
+      description: Primitive P9. Rejects paid and cancelled invoices with a 400.
+      x-source: jsonV2/routes.ts:10
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/InvoiceUid'
+        - name: accept
+          in: header
+          required: true
+          schema:
+            type: string
+            pattern: application/payment-options
+        - $ref: '#/components/parameters/XPayproVersion'
+      responses:
+        '200':
+          description: Payment options.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOptions'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [payment-protocol]
+      operationId: postPaymentProtocol
+      summary: Select an option, verify or submit a payment (JSON Payment Protocol v2)
+      description: >-
+        The step is chosen by `x-content-type`: `application/payment-request`, `application/payment-verification`
+        or `application/payment`. Primitive P9b.
+      x-source: jsonV2/routes.ts:29
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/InvoiceUid'
+        - $ref: '#/components/parameters/XContentType'
+        - $ref: '#/components/parameters/XPayproVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Protocol response for the step.
+          x-anypay-unknown: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v1/prices:
+    get:
+      tags: [prices]
+      operationId: listPrices
+      summary: List current prices
+      x-source: v1/routes.ts:684
+      x-anypay-compat: >-
+        The route's response schema names the pair field `base`, but the handler returns `base_currency`; the
+        schema is enforced with the shared failAction. The handler's field names are documented.
+      x-anypay-unknown: true
+      responses:
+        '200':
+          description: Prices.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [prices]
+                properties:
+                  prices:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Price'
+  /api/v1/prices/{currency}/history:
+    get:
+      tags: [prices]
+      operationId: getPriceHistory
+      summary: Hourly average price for the last 30 days
+      x-source: v1/routes.ts:697
+      x-anypay-compat: >-
+        The route declares the `PricesResponse` schema, but the handler returns a bare array of
+        `{createdAt, avg}`.
+      x-anypay-unknown: true
+      parameters:
+        - name: currency
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Hourly averages, oldest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [createdAt, avg]
+                  properties:
+                    createdAt:
+                      type: string
+                      format: date-time
+                    avg:
+                      type: number
+  /convert/{oldamount}-{oldcurrency}/to-{newcurrency}:
+    get:
+      tags: [prices]
+      operationId: convertPrice
+      summary: Convert an amount between currencies
+      x-source: v0/server.ts:325
+      parameters:
+        - name: oldamount
+          in: path
+          required: true
+          description: Amount to convert, parsed with parseFloat.
+          schema:
+            type: string
+        - name: oldcurrency
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: newcurrency
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The conversion.
+          x-anypay-unknown: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [conversion]
+                properties:
+                  conversion:
+                    type: object
+  /base_currencies:
+    get:
+      tags: [prices]
+      operationId: listBaseCurrencies
+      summary: List fiat base currencies
+      description: Proxied from the Fixer currency list.
+      x-source: v0/server.ts:316
+      x-anypay-unknown: true
+      responses:
+        '200':
+          description: Currencies.
+  /v1/api/system/coins:
+    get:
+      tags: [prices]
+      operationId: listCoins
+      summary: List coins and their USD price
+      x-source: v1/routes.ts:510
+      x-anypay-compat: >-
+        The route's response schema wraps the list in `addresses`, but the handler returns `coins`, with `logo`
+        instead of `icon`, plus `precision` and `color`. The handler's shape is documented.
+      responses:
+        '200':
+          description: Coins.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [coins]
+                properties:
+                  coins:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Coin'
+
+  /v1/api/webhooks:
+    get:
+      tags: [webhooks]
+      operationId: listWebhooks
+      summary: List webhook deliveries of the account
+      x-source: v1/routes.ts:78
+      security:
+        - bearerJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Webhook delivery records.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [webhooks]
+                properties:
+                  webhooks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Webhook'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/api/webhooks/{invoice_uid}/attempts:
+    post:
+      tags: [webhooks]
+      operationId: attemptWebhook
+      summary: Send the invoice's webhook again now
+      x-source: v1/routes.ts:183
+      security:
+        - bearerJwt: []
+      parameters:
+        - $ref: '#/components/parameters/InvoiceUidPath'
+      responses:
+        '201':
+          description: Attempt made.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [attempt, webhook]
+                properties:
+                  attempt:
+                    type: object
+                  webhook:
+                    $ref: '#/components/schemas/Webhook'
+        '401':
+          description: Not authenticated, or the invoice belongs to another account.
+          x-anypay-compat: Another account's invoice returns 401 with `{"error":"invoice not authorized"}`, not 403.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/SimpleError'
+                  - $ref: '#/components/schemas/BoomError'
+
+  /v1/api/account/register:
+    post:
+      tags: [accounts]
+      operationId: registerAccount
+      summary: Register an account
+      x-source: v1/routes.ts:11
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          description: Registered.
+          x-anypay-unknown: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /v1/api/account/login:
+    post:
+      tags: [accounts]
+      operationId: login
+      summary: Log in with email and password, get a JWT
+      description: Primitive P13.
+      x-source: v1/routes.ts:27
+      x-anypay-compat: >-
+        `user` is the stored account record and carries more fields than listed. Only the listed fields are part
+        of the contract; clients must not read or persist the others.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          description: Logged in.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user, accessToken]
+                properties:
+                  user:
+                    $ref: '#/components/schemas/Account'
+                  accessToken:
+                    description: JWT for the `bearerJwt` scheme.
+                    type: string
+        '401':
+          description: Wrong email or password.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimpleError'
+  /v1/api/account/password-reset:
+    post:
+      tags: [accounts]
+      operationId: requestPasswordReset
+      summary: Send a password reset email
+      x-source: v1/routes.ts:43
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Reset email requested.
+          x-anypay-unknown: true
+  /v1/api/account/my-account:
+    get:
+      tags: [accounts]
+      operationId: getMyAccount
+      summary: Get the authenticated account
+      description: Primitive P13.
+      x-source: v1/routes.ts:58
+      x-anypay-compat: >-
+        `user` is the stored account record and carries more fields than listed. Only the listed fields are part
+        of the contract.
+      security:
+        - bearerJwt: []
+      responses:
+        '200':
+          description: The account.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /access_tokens:
+    post:
+      tags: [accounts]
+      operationId: createAccessToken
+      summary: Get an access token with email and password (Basic)
+      x-source: v0/plugins/merchant_app.ts:31
+      security:
+        - emailPassword: []
+      responses:
+        '200':
+          description: The access token for the `accessToken` scheme.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uid, account_id, email]
+                properties:
+                  uid:
+                    description: Access token uid. Secret; use it as the Basic username.
+                    type: string
+                  account_id:
+                    type: integer
+                  email:
+                    type: string
+                    format: email
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/api/account/events:
+    get:
+      tags: [events]
+      operationId: listAccountEvents
+      summary: List stored events for the account
+      x-source: v1/routes.ts:374
+      security:
+        - bearerJwt: []
+      responses:
+        '200':
+          description: Events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [account_id, events]
+                properties:
+                  account_id:
+                    type: integer
+                  events:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StoredEvent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/api/account/payments:
+    get:
+      tags: [accounts]
+      operationId: listPayments
+      summary: List payments received by the account
+      x-source: v1/routes.ts:88
+      security:
+        - bearerJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Payments.
+          x-anypay-unknown: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v1/api/account/addresses:
+    get:
+      tags: [addresses]
+      operationId: listAddresses
+      summary: List the account's receiving addresses and coins
+      x-source: v1/routes.ts:483
+      x-anypay-compat: Also served with an access token at `GET /api/v1/addresses` (`v1/routes.ts:453`).
+      security:
+        - bearerJwt: []
+      responses:
+        '200':
+          description: Addresses.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [addresses]
+                properties:
+                  addresses:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AccountAddress'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [addresses]
+      operationId: setAddress
+      summary: Set the receiving address for a chain and currency
+      x-source: v1/routes.ts:400
+      security:
+        - bearerJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chain, currency, value]
+              properties:
+                chain:
+                  type: string
+                currency:
+                  type: string
+                value:
+                  description: The address.
+                  type: string
+                label:
+                  type: string
+      responses:
+        '200':
+          description: Address set.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address:
+                    type: object
+                    required: [currency, value]
+                    properties:
+                      currency:
+                        type: string
+                      value:
+                        type: string
+                      label:
+                        type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/api/account/addresses/{code}:
+    delete:
+      tags: [addresses]
+      operationId: removeAddress
+      summary: Remove the receiving address for a currency code
+      x-source: v1/routes.ts:429
+      security:
+        - bearerJwt: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Removed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address:
+                    type: object
+                    properties:
+                      success:
+                        type: boolean
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    accessToken:
+      type: http
+      scheme: basic
+      description: >-
+        Account access token: HTTP Basic with the token uid as the username and an empty password, that is
+        `Authorization: Basic base64("<uid>:")`. Server strategy `token` (`auth/token.ts` `validateToken`).
+    appToken:
+      type: http
+      scheme: basic
+      description: >-
+        App access token, same encoding as `accessToken`. Server strategy `app` (`auth/token.ts`
+        `validateAppToken`); the token must belong to an app.
+    emailPassword:
+      type: http
+      scheme: basic
+      description: HTTP Basic with the account email and password. Server strategy `password`.
+    bearerJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT from `POST /v1/api/account/login`. Server strategy `jwt` (`auth/jwt.ts`).
+  parameters:
+    InvoiceUidPath:
+      name: invoice_uid
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/InvoiceUid'
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+    Limit100:
+      name: limit
+      in: query
+      description: Page size. Defaults to 100.
+      schema:
+        type: integer
+        minimum: 1
+        default: 100
+    Offset:
+      name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    XPayproVersion:
+      name: x-paypro-version
+      in: header
+      schema:
+        type: integer
+    XContentType:
+      name: x-content-type
+      in: header
+      required: true
+      schema:
+        enum:
+          - application/payment-request
+          - application/payment-verification
+          - application/payment
+  responses:
+    BadRequest:
+      description: Invalid input or a handler error turned into a 400.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BoomError'
+    Unauthorized:
+      description: Missing or invalid credentials.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BoomError'
+    SimpleNotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SimpleError'
+  schemas:
+    InvoiceUid:
+      description: Invoice uid (shortid).
+      type: string
+      minLength: 1
+      maxLength: 255
+      examples: [F28WujS5X]
+    InvoiceStatus:
+      description: Invoice status as stored. The set is not closed in the server.
+      type: string
+      examples: [unpaid, confirming, paid, cancelled, expired]
+    Amount:
+      description: >-
+        Amount as a JSON number, as the server sends it today. Parse it as a decimal. The canonical event
+        contract uses a decimal string instead (D3).
+      type: number
+      x-anypay-compat: Events use decimal strings; REST uses numbers.
+    PaymentUri:
+      description: >-
+        Payment URI `<scheme>:?r=<base>/r/<uid>`. The scheme comes from the coin (`bitcoin`, `bitcoincash`,
+        `dash`, `dogecoin`, `litecoin`, `ethereum`, `monero`, `pay` for BSV and the default).
+      type: string
+      examples: ['pay:?r=https://api.anypayx.com/r/F28WujS5X']
+      x-anypay-compat: The canonical client URI is always `pay:?r=` (D3); the server uses coin-specific schemes.
+    RequestAmount:
+      description: >-
+        An amount in a request body. Send a decimal string (D3), for example "100" or "10.50". The routes declare
+        `Joi.number()`, which also converts a numeric string, so the server accepts both a string and a JSON
+        number. Responses still send JSON numbers (see `Amount`).
+      x-anypay-compat: Clients send decimal strings; older clients send numbers. Both work.
+      oneOf:
+        - type: string
+          pattern: '^(0|[1-9][0-9]*)(\.[0-9]+)?$'
+        - type: number
+          minimum: 0
+    CreateInvoiceRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          $ref: '#/components/schemas/RequestAmount'
+        currency:
+          type: string
+          description: Denomination, for example USD. Defaults to the account's denomination.
+        redirect_url:
+          type: string
+        webhook_url:
+          type: string
+        wordpress_site_url:
+          type: string
+        memo:
+          type: string
+        email:
+          type: string
+          description: Payer email, stored on the invoice. Personal data.
+        external_id:
+          type: string
+          description: Merchant's own reference, for example a WooCommerce order id.
+        business_id:
+          type: string
+        location_id:
+          type: string
+        register_id:
+          type: string
+        required_fee_rate:
+          enum: [fastestFee, halfHourFee, hourFee, economyFee, minimumFee]
+    CreatedInvoice:
+      type: object
+      required: [uid, uri, status, currency, amount, payment_options]
+      properties:
+        uid:
+          $ref: '#/components/schemas/InvoiceUid'
+        uri:
+          $ref: '#/components/schemas/PaymentUri'
+        status:
+          $ref: '#/components/schemas/InvoiceStatus'
+        currency:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Amount'
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: [string, 'null']
+          format: date-time
+        payment_options:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentOption'
+    InvoiceResponse:
+      type: object
+      required: [invoice]
+      properties:
+        invoice:
+          type: object
+          required: [uid, uri, status, currency, amount]
+          properties:
+            uid:
+              $ref: '#/components/schemas/InvoiceUid'
+            uri:
+              $ref: '#/components/schemas/PaymentUri'
+            status:
+              $ref: '#/components/schemas/InvoiceStatus'
+            currency:
+              type: string
+            amount:
+              $ref: '#/components/schemas/Amount'
+            hash:
+              description: >-
+                Payment transaction id, present once paid. Named `hash` on the invoice; the canonical event
+                contract calls it `txid`.
+              type: string
+              x-anypay-compat: REST `hash` is event `payment.txid`.
+            redirect_url:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
+            expiresAt:
+              type: [string, 'null']
+              format: date-time
+            payment_options:
+              type: array
+              items:
+                $ref: '#/components/schemas/PaymentOption'
+            notes:
+              type: array
+              items:
+                type: object
+        payment:
+          type: object
+          x-anypay-unknown: true
+    InvoiceSummary:
+      type: object
+      required: [uid, status]
+      properties:
+        uid:
+          $ref: '#/components/schemas/InvoiceUid'
+        status:
+          $ref: '#/components/schemas/InvoiceStatus'
+        amount:
+          description: Stored as a database decimal and serialized as a string.
+          type: [string, number]
+        currency:
+          type: string
+        external_id:
+          type: [string, 'null']
+        hash:
+          type: [string, 'null']
+        createdAt:
+          type: string
+          format: date-time
+    PaymentOption:
+      type: object
+      required: [paymentUrl, paymentId, chain, currency, network, instructions]
+      properties:
+        time:
+          type: string
+          format: date-time
+        expires:
+          type: string
+          format: date-time
+        memo:
+          type: [string, 'null']
+        paymentUrl:
+          type: string
+          format: uri
+        paymentId:
+          type: string
+        chain:
+          type: string
+        currency:
+          type: string
+        network:
+          type: string
+        instructions:
+          type: array
+          items:
+            type: object
+            required: [outputs]
+            properties:
+              type:
+                type: string
+              requiredFeeRate:
+                type: number
+              outputs:
+                type: array
+                items:
+                  type: object
+                  required: [amount]
+                  properties:
+                    address:
+                      type: string
+                    script:
+                      type: string
+                    amount:
+                      description: Amount in the coin's smallest unit (satoshis and similar).
+                      type: number
+    PaymentOptions:
+      description: JSON Payment Protocol v2 payment options (`lib/pay/json_v2/protocol.ts` `listPaymentOptions`).
+      type: object
+      required: [time, expires, paymentUrl, paymentId, paymentOptions]
+      properties:
+        time:
+          type: string
+          format: date-time
+        expires:
+          description: Invoice expiry, or 15 minutes from now when the invoice has none.
+          type: string
+          format: date-time
+        memo:
+          description: The invoice memo. The server sends the string `null` when there is none.
+          type: string
+          x-anypay-compat: '`String(invoice.memo)` yields "null" for a missing memo.'
+        paymentUrl:
+          type: string
+          format: uri
+        paymentId:
+          $ref: '#/components/schemas/InvoiceUid'
+        paymentOptions:
+          type: array
+          items:
+            type: object
+            required: [currency, chain, network, estimatedAmount]
+            properties:
+              currency:
+                type: string
+              chain:
+                type: string
+              network:
+                const: main
+              estimatedAmount:
+                description: Sum of the option's output amounts, in the smallest unit.
+                type: number
+              requiredFeeRate:
+                type: number
+              minerFee:
+                type: number
+              decimals:
+                type: integer
+              selected:
+                type: boolean
+    CreatePaymentRequest:
+      type: object
+      required: [template]
+      properties:
+        template:
+          description: >-
+            Outputs to pay, one entry per coin the payer may choose. Must be an array: `createPaymentRequest`
+            (`lib/payment_requests.ts:45`) iterates it with `for...of`, so a single object fails. Every `to.currency`
+            must be the same.
+          x-anypay-compat: >-
+            The route's Joi schema (`v0/server.ts:109`) declares a single object, but it is only logged
+            (`failAction: log`); the library needs an array. The array form is documented.
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [currency, to]
+            properties:
+              chain:
+                type: string
+              currency:
+                type: string
+              to:
+                type: array
+                minItems: 1
+                items:
+                  type: object
+                  required: [address, amount]
+                  properties:
+                    address:
+                      type: string
+                    amount:
+                      $ref: '#/components/schemas/RequestAmount'
+                    currency:
+                      description: Denomination of `amount`, for example USD. Defaults to the template currency.
+                      type: string
+        options:
+          type: object
+          properties:
+            webhook_url:
+              description: URL the invoice webhooks are POSTed to. Stored on the invoice.
+              type: string
+              format: uri
+            redirect_url:
+              description: Where the payer is sent after paying. Stored on the invoice.
+              type: string
+              format: uri
+            memo:
+              description: Invoice memo shown to the payer. Stored on the invoice.
+              type: string
+            webhook:
+              description: Declared by the route schema but never stored. Send `webhook_url`.
+              type: string
+              deprecated: true
+            redirect:
+              description: Declared by the route schema but never stored. Send `redirect_url`.
+              type: string
+              deprecated: true
+            secret:
+              description: Stored on the invoice. No signing code uses it today.
+              type: string
+            metadata:
+              type: object
+            fee_rate_level:
+              type: string
+            fee_rate:
+              type: number
+            fee:
+              type: number
+    PaymentRequestRecord:
+      description: Stored payment request (`paymentRequests` table).
+      type: object
+      required: [id, app_id, template, invoice_uid, uri, status]
+      properties:
+        id:
+          type: integer
+        app_id:
+          type: integer
+        template:
+          description: The template as sent (an array).
+          type: array
+          items:
+            type: object
+        invoice_uid:
+          $ref: '#/components/schemas/InvoiceUid'
+        uri:
+          $ref: '#/components/schemas/PaymentUri'
+        webpage_url:
+          type: string
+          format: uri
+          examples: ['https://anypayx.com/i/F28WujS5X']
+        status:
+          type: string
+          examples: [unpaid]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Price:
+      type: object
+      required: [currency, value]
+      properties:
+        currency:
+          type: string
+        base_currency:
+          type: string
+        value:
+          description: Parsed with parseFloat from the stored decimal.
+          type: number
+        updatedAt:
+          type: string
+          format: date-time
+        source:
+          type: [string, 'null']
+    Coin:
+      type: object
+      required: [code, name, enabled]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        logo:
+          type: [string, 'null']
+        precision:
+          type: [integer, 'null']
+        enabled:
+          type: boolean
+        color:
+          type: [string, 'null']
+        price:
+          description: USD price of one unit; missing when the conversion failed.
+          type: number
+    Webhook:
+      description: Webhook delivery record (`Webhooks` table).
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+        type:
+          type: [string, 'null']
+        url:
+          type: [string, 'null']
+        status:
+          type: [string, 'null']
+          examples: [pending, success, failed]
+        response_code:
+          type: [integer, 'null']
+        invoice_uid:
+          type: [string, 'null']
+        retry_policy:
+          type: [string, 'null']
+          examples: [no_retry]
+        started_at:
+          type: [string, 'null']
+          format: date-time
+        ended_at:
+          type: [string, 'null']
+          format: date-time
+    StoredEvent:
+      description: >-
+        A row of the server `events` table. `type` is the server's wire topic (for example `invoice.paid`), not a
+        CloudEvents type.
+      type: object
+      required: [id, type, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        account_id:
+          type: [integer, 'null']
+        app_id:
+          type: [integer, 'null']
+        invoice_uid:
+          type: [string, 'null']
+        type:
+          type: string
+        payload:
+          type: object
+        namespace:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    Account:
+      description: The contract part of the account record. The server sends more fields; ignore them.
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        denomination:
+          type: [string, 'null']
+        business_name:
+          type: [string, 'null']
+    AccountAddress:
+      type: object
+      required: [currency, code, name, enabled, address]
+      properties:
+        currency:
+          type: string
+        chain:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        enabled:
+          type: boolean
+        price:
+          type: number
+        icon:
+          type: string
+        address:
+          type: string
+        supported:
+          type: boolean
+        wallet:
+          type: string
+        note:
+          type: string
+    BoomError:
+      description: Hapi Boom error body.
+      type: object
+      required: [statusCode, error, message]
+      properties:
+        statusCode:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+      x-anypay-unknown: true
+    SimpleError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

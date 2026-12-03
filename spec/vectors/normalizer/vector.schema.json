@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/normalizer-vector.schema.json",
+  "title": "Legacy webhook normalizer test vector",
+  "description": "One input and the normalizer result every client must produce for it. See docs/legacy-webhook-normalizer.md. For error results only kind and code are compared; message is free text.",
+  "type": "object",
+  "required": ["description", "depends_on", "input", "expected"],
+  "additionalProperties": false,
+  "properties": {
+    "description": { "type": "string", "minLength": 1 },
+    "depends_on": {
+      "description": "Open decisions this vector depends on. If one is decided differently, the vector changes.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["D3", "D-1", "D-2", "D-3", "D-4", "D-5", "D-6"] }
+    },
+    "input": { "description": "The parsed legacy message, any JSON value." },
+    "expected": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "type", "source", "subject", "dataschema", "data"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "event" },
+            "type": { "type": "string" },
+            "source": { "type": "string" },
+            "subject": { "type": "string" },
+            "dataschema": { "type": "string", "format": "uri" },
+            "data": { "type": "object" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "event"],
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "canonical" }, "event": { "type": "object" } }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "reason", "raw"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "raw" },
+            "reason": { "enum": ["unknown-topic", "untyped-payload", "unmapped-status"] },
+            "topic": { "type": "string" },
+            "raw": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "code"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "error" },
+            "code": { "enum": ["unrecognized-shape", "bad-decimal", "conflicting-fields", "schema-invalid"] }
+          }
+        }
+      ]
+    }
+  }
+}

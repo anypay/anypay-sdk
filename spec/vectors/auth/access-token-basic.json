@@ -1,0 +1,15 @@
+{
+  "kind": "auth",
+  "id": "auth-access-token-basic",
+  "description": "Account access token: uid as Basic username, empty password.",
+  "source": "src/server/auth/token.ts:32 (validateToken), openapi components.securitySchemes.accessToken",
+  "input": {
+    "scheme": "accessToken",
+    "username": "00000000-0000-4000-8000-000000000001",
+    "password": ""
+  },
+  "expected": {
+    "header": "Authorization",
+    "value": "Basic MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxOg=="
+  }
+}

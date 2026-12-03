@@ -1,0 +1,12 @@
+{
+  "kind": "money",
+  "id": "money-string-round-trip",
+  "description": "A canonical decimal string round-trips unchanged, including 18 decimals that a binary float cannot hold.",
+  "source": "events common.v1.json Decimal (D3)",
+  "input": {
+    "canonical": "1.000000000000000001"
+  },
+  "expected": {
+    "canonical": "1.000000000000000001"
+  }
+}

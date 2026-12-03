@@ -1,0 +1,19 @@
+{
+  "specversion": "1.0",
+  "id": "vec-refund-paid-001",
+  "source": "/anypay/api",
+  "type": "com.anypayx.refund.paid.v1",
+  "time": "2026-12-02T21:15:00Z",
+  "subject": "F28WujS5X",
+  "datacontenttype": "application/json",
+  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.refund.paid.v1.json",
+  "data": {
+    "refund": {
+      "original_invoice_uid": "F28WujS5X",
+      "refund_invoice_uid": "R7kq2LmP1",
+      "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+      "status": "paid"
+    },
+    "account_id": 1177
+  }
+}
