@@ -1,0 +1,11 @@
+{
+  "description": "An object that is none of the three shapes.",
+  "depends_on": [],
+  "input": {
+    "hello": "world"
+  },
+  "expected": {
+    "kind": "error",
+    "code": "unrecognized-shape"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "description": "A string amount that is not a plain decimal (thousands separator) is rejected, not repaired.",
+  "depends_on": [
+    "D-3"
+  ],
+  "input": {
+    "topic": "invoice.created",
+    "payload": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "value": "1,000.00",
+          "currency": "USD"
+        }
+      }
+    }
+  },
+  "expected": {
+    "kind": "error",
+    "code": "bad-decimal"
+  }
+}

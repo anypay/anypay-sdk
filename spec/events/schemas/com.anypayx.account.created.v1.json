@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.account.created.v1.json",
+  "title": "Account created (v1)",
+  "description": "Data for com.anypayx.account.created.v1. Fires when a new account is registered. Server today: lib/accounts/registration.ts registerAccount, log.info('account.created', {id, email}). v1 drops the raw email address (personal data); a consumer that needs contact details reads them from the API with authorization.",
+  "type": "object",
+  "required": [
+    "account_id"
+  ],
+  "properties": {
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    }
+  },
+  "propertyNames": {
+    "description": "Never carries these server fields (secrets or personal data): email, password_hash.",
+    "not": {
+      "enum": [
+        "email",
+        "password_hash"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "account_id": 1177
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.webhook.failed.v1.json",
+  "title": "Webhook failed (v1)",
+  "description": "Data for com.anypayx.webhook.failed.v1. Fires when a typed webhook POST failed (non-2xx response or no response). The server has no retry policy (retry_policy defaults to no_retry). v1 never carries the receiver URL, the delivered payload, the response body or the error text, which can hold secrets or personal data. Server today: lib/webhooks.ts sendWebhook logs it with Object.create({...webhook}), which serializes to an empty object (see the inventory), so no consumer can rely on today's payload.",
+  "type": "object",
+  "required": [
+    "webhook"
+  ],
+  "properties": {
+    "webhook": {
+      "type": "object",
+      "required": [
+        "id",
+        "topic",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "description": "Webhook delivery id (Webhooks row id).",
+          "type": "integer",
+          "minimum": 1
+        },
+        "topic": {
+          "description": "Wire topic of the delivered event, for example invoice.paid (Webhooks.type).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "status": {
+          "const": "failed"
+        },
+        "response_code": {
+          "description": "HTTP status the receiver returned, or null when there was no response.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ended_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "propertyNames": {
+        "description": "Never carries these server fields (secrets or personal data): url, payload, response_body, error.",
+        "not": {
+          "enum": [
+            "url",
+            "payload",
+            "response_body",
+            "error"
+          ]
+        }
+      }
+    },
+    "invoice_uid": {
+      "$ref": "common.v1.json#/$defs/InvoiceUid"
+    },
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "app_id": {
+      "$ref": "common.v1.json#/$defs/AppId"
+    }
+  },
+  "examples": [
+    {
+      "webhook": {
+        "id": 48214,
+        "topic": "invoice.paid",
+        "status": "failed",
+        "response_code": 500,
+        "started_at": "2026-12-02T21:15:00Z",
+        "ended_at": "2026-12-02T21:15:02Z"
+      },
+      "invoice_uid": "F28WujS5X",
+      "account_id": 1177
+    }
+  ]
+}

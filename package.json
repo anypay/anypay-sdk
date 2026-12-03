@@ -1,43 +1,83 @@
 {
   "name": "@anypay/client",
-  "version": "0.8.1",
-  "description": "Anypay Enterprise Payments Platform",
-  "main": "dist/src/lib/index.js",
-  "types": "dist/src/lib/index.d.js",
+  "version": "0.9.0-dev.0",
+  "description": "TypeScript client for the Anypay REST API and its CloudEvents, built from anypay-spec",
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/anypay/anypay-sdk.git"
+    "url": "git+https://github.com/anypay/anypay-ts.git"
+  },
+  "homepage": "https://github.com/anypay/anypay-ts#readme",
+  "bugs": "https://github.com/anypay/anypay-ts/issues",
+  "keywords": [
+    "anypay",
+    "payments",
+    "bitcoin",
+    "stablecoin",
+    "cloudevents",
+    "openapi"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./events": {
+      "import": {
+        "types": "./dist/events.d.ts",
+        "default": "./dist/events.js"
+      },
+      "require": {
+        "types": "./dist/events.d.cts",
+        "default": "./dist/events.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "SPEC.lock"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
   },
   "scripts": {
-    "test": "mocha --require=ts-node/register test/*.ts",
-    "build": "tsc",
-    "prepublish": "tsc"
+    "generate": "node scripts/generate.mjs",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "check:generated": "npm run generate && git diff --exit-code -- src/generated src/events/generated",
+    "check": "npm run check:generated && npm run typecheck && npm run lint && npm test && npm run build",
+    "prepublishOnly": "npm run check"
   },
-  "keywords": [],
-  "author": "",
-  "license": "MIT",
   "dependencies": {
-    "@types/chai": "^4.3.3",
-    "@types/joi": "^14.3.4",
-    "@types/mocha": "^8.0.3",
-    "@types/node": "^14.6.0",
-    "axios": "^0.27.2",
-    "chai": "^4.3.6",
-    "chai-as-promised": "^7.1.1",
-    "chai-spies": "^1.0.0",
-    "dotenv": "^8.2.0",
-    "joi": "^17.2.1",
-    "mocha": "^8.1.1",
-    "nconf": "^0.12.0",
-    "superagent": "^6.0.0",
-    "ts-node": "^9.0.0",
-    "typescript": "^4.0.2",
-    "ws": "^8.13.0",
-    "zod": "^3.22.4"
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
   },
   "devDependencies": {
-    "@types/chai-as-promised": "^7.1.5",
-    "bitcore-lib": "^10.0.2",
-    "bsv": "^1.5.6"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.16.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.1",
+    "tsup": "^9.0.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

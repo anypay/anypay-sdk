@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.failed.v1.json",
+  "title": "Payment failed (v1)",
+  "description": "Data for com.anypayx.payment.failed.v1. Fires when a payment transaction fails or is reverted and the invoice goes back to unpaid. Server today: schema and builder exist (webhooks/schemas/PaymentFailedEvent.ts) but no code path publishes wire topic payment.failed; revertPayment publishes payment.reverted instead.",
+  "type": "object",
+  "required": [
+    "invoice",
+    "payment"
+  ],
+  "properties": {
+    "invoice": {
+      "type": "object",
+      "required": [
+        "uid",
+        "status"
+      ],
+      "properties": {
+        "uid": {
+          "$ref": "common.v1.json#/$defs/InvoiceUid"
+        },
+        "status": {
+          "const": "unpaid"
+        },
+        "external_id": {
+          "description": "Merchant's own reference for the invoice (for example a WooCommerce order id), as given at creation. Optional; the server stores it on the invoice row (invoices.external_id) and the legacy flat webhook carries it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "required": [
+        "chain",
+        "currency",
+        "txid",
+        "status"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "common.v1.json#/$defs/Chain"
+        },
+        "currency": {
+          "$ref": "common.v1.json#/$defs/Currency"
+        },
+        "txid": {
+          "$ref": "common.v1.json#/$defs/TxId"
+        },
+        "status": {
+          "const": "failed"
+        }
+      }
+    },
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "app_id": {
+      "$ref": "common.v1.json#/$defs/AppId"
+    }
+  },
+  "examples": [
+    {
+      "invoice": {
+        "uid": "wadlMQzS-",
+        "status": "unpaid"
+      },
+      "payment": {
+        "chain": "DOGE",
+        "currency": "DOGE",
+        "txid": "18ef9e87ca8404506c4d879f77dd5d489e17808754b4ca94ad40e796dc3a674b",
+        "status": "failed"
+      },
+      "account_id": 1177
+    }
+  ]
+}

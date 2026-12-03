@@ -1,0 +1,20 @@
+{
+  "specversion": "1.0",
+  "id": "vec-price-updated-001",
+  "source": "/anypay/prices",
+  "type": "com.anypayx.price.updated.v1",
+  "time": "2026-12-02T21:15:00Z",
+  "subject": "BSV/USD",
+  "datacontenttype": "application/json",
+  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.price.updated.v1.json",
+  "data": {
+    "price": {
+      "currency": "BSV",
+      "base_currency": "USD",
+      "value": "52.31",
+      "change_24hr": "-1.24",
+      "source": "kraken",
+      "updated_at": "2026-12-02T21:15:00Z"
+    }
+  }
+}

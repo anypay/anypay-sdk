@@ -1,0 +1,29 @@
+{
+  "description": "A topic with no registered legacy_topic passes through raw, unchanged.",
+  "depends_on": [],
+  "input": {
+    "topic": "price.updated",
+    "payload": {
+      "id": 1,
+      "currency": "BSV",
+      "value": "48.12",
+      "base_currency": "USD",
+      "source": "kraken"
+    }
+  },
+  "expected": {
+    "kind": "raw",
+    "reason": "unknown-topic",
+    "topic": "price.updated",
+    "raw": {
+      "topic": "price.updated",
+      "payload": {
+        "id": 1,
+        "currency": "BSV",
+        "value": "48.12",
+        "base_currency": "USD",
+        "source": "kraken"
+      }
+    }
+  }
+}

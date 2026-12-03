@@ -1,0 +1,40 @@
+{
+  "description": "The bus copy from publishEvent's log.info call nests the envelope once ({topic, payload: {topic, payload}}). Unwrapped once.",
+  "depends_on": [
+    "D3",
+    "D-3"
+  ],
+  "input": {
+    "topic": "invoice.created",
+    "payload": {
+      "topic": "invoice.created",
+      "payload": {
+        "invoice": {
+          "uid": "F28WujS5X",
+          "status": "unpaid",
+          "quote": {
+            "value": 0.5,
+            "currency": "USD"
+          }
+        }
+      }
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.invoice.created.v1",
+    "source": "/anypay/api",
+    "subject": "F28WujS5X",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.created.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "amount": "0.5",
+          "currency": "USD"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "http",
+  "id": "http-create-invoice",
+  "description": "Create an invoice with an account access token. The amount is sent as a decimal string (D3); the server also accepts a JSON number. The response still sends a number.",
+  "source": "src/server/v0/plugins/merchant_app.ts:113",
+  "operation": "createInvoice",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/invoices",
+    "headers": {
+      "Authorization": "Basic MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxOg==",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "amount": "10.5",
+      "currency": "USD",
+      "external_id": "wc-order-1042"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "invoice": {
+        "amount": 10.5,
+        "currency": "USD",
+        "status": "unpaid",
+        "uid": "F28WujS5X",
+        "uri": "pay:?r=https://api.anypayx.com/r/F28WujS5X",
+        "createdAt": "2026-12-02T21:15:00.000Z",
+        "expiresAt": "2026-12-02T21:30:00.000Z",
+        "payment_options": [
+          {
+            "time": "2026-12-02T21:15:00.000Z",
+            "expires": "2026-12-02T21:30:00.000Z",
+            "memo": null,
+            "paymentUrl": "https://api.anypayx.com/r/F28WujS5X",
+            "paymentId": "F28WujS5X",
+            "chain": "BSV",
+            "currency": "BSV",
+            "network": "main",
+            "instructions": [
+              {
+                "type": "transaction",
+                "requiredFeeRate": 1,
+                "outputs": [
+                  {
+                    "address": "1BoatSLRHtKNngkdXEeobR76b53LETtpyT",
+                    "amount": 20000
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "uid": "F28WujS5X"
+    }
+  }
+}

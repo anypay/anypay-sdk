@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirmed.v1.json",
+  "title": "Payment confirmed (v1)",
+  "description": "Data for com.anypayx.payment.confirmed.v1. Fires when a payment is confirmed in a block; the invoice is then paid. Server today: lib/confirmations.ts confirmPayment, wire topic payment.confirmed.",
+  "type": "object",
+  "required": [
+    "invoice",
+    "payment",
+    "confirmation"
+  ],
+  "properties": {
+    "invoice": {
+      "type": "object",
+      "required": [
+        "uid",
+        "status"
+      ],
+      "properties": {
+        "uid": {
+          "$ref": "common.v1.json#/$defs/InvoiceUid"
+        },
+        "status": {
+          "const": "paid"
+        },
+        "external_id": {
+          "description": "Merchant's own reference for the invoice (for example a WooCommerce order id), as given at creation. Optional; the server stores it on the invoice row (invoices.external_id) and the legacy flat webhook carries it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "required": [
+        "chain",
+        "currency",
+        "txid",
+        "status"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "common.v1.json#/$defs/Chain"
+        },
+        "currency": {
+          "$ref": "common.v1.json#/$defs/Currency"
+        },
+        "txid": {
+          "$ref": "common.v1.json#/$defs/TxId"
+        },
+        "status": {
+          "const": "confirmed"
+        }
+      }
+    },
+    "confirmation": {
+      "$ref": "common.v1.json#/$defs/Confirmation"
+    },
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "app_id": {
+      "$ref": "common.v1.json#/$defs/AppId"
+    }
+  },
+  "examples": [
+    {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "paid"
+      },
+      "payment": {
+        "chain": "BCH",
+        "currency": "BCH",
+        "txid": "25178f6ce43fc35cb1e5ac1d2936d89cea9cb6b98091d168c9ee5163914ba944",
+        "status": "confirmed"
+      },
+      "confirmation": {
+        "hash": "00000000000000000017fd1ddac3f5596e49bceb4aa72a4b156f85df9c75a969",
+        "height": 693756
+      },
+      "account_id": 1026
+    }
+  ]
+}

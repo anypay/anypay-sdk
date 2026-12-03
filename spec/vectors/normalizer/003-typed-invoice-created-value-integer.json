@@ -1,0 +1,37 @@
+{
+  "description": "A whole-number amount (JSON 100) becomes \"100\", with no trailing \".0\".",
+  "depends_on": [
+    "D3",
+    "D-3"
+  ],
+  "input": {
+    "topic": "invoice.created",
+    "payload": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "value": 100,
+          "currency": "USD"
+        }
+      }
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.invoice.created.v1",
+    "source": "/anypay/api",
+    "subject": "F28WujS5X",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.created.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "amount": "100",
+          "currency": "USD"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/envelope.schema.json",
+  "title": "Anypay CloudEvents 1.0 envelope",
+  "description": "Structured-mode JSON envelope for every Anypay event. The data attribute is validated separately by the schema named in dataschema.",
+  "type": "object",
+  "required": ["specversion", "id", "source", "type", "time", "data"],
+  "properties": {
+    "specversion": {
+      "description": "CloudEvents spec version.",
+      "const": "1.0"
+    },
+    "id": {
+      "description": "Unique per source. Consumers de-duplicate on (source, id).",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "description": "URI-reference of the producer, for example /anypay/api. Registered per type in events/registry.yaml.",
+      "type": "string",
+      "pattern": "^/anypay(/[a-z0-9][a-z0-9-]*)+$"
+    },
+    "type": {
+      "description": "Reverse-DNS, past-tense, versioned event type: com.anypayx.<resource>.<action>.v<N>.",
+      "type": "string",
+      "pattern": "^com\\.anypayx(\\.[a-z][a-z0-9]*){2,}\\.v[1-9][0-9]*$"
+    },
+    "time": {
+      "description": "When the occurrence happened (RFC 3339).",
+      "type": "string",
+      "format": "date-time"
+    },
+    "subject": {
+      "description": "The thing the event is about, for example the invoice uid.",
+      "type": "string",
+      "minLength": 1
+    },
+    "datacontenttype": {
+      "description": "Media type of data. Always application/json for Anypay events.",
+      "const": "application/json"
+    },
+    "dataschema": {
+      "description": "URI of the JSON Schema for data: schema_base_url plus the file name from the registry.",
+      "type": "string",
+      "format": "uri"
+    },
+    "data": {
+      "description": "Event payload, validated by the schema named in dataschema.",
+      "type": "object"
+    },
+    "traceparent": {
+      "description": "W3C Trace Context traceparent extension.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{2}-(?!0{32})[0-9a-f]{32}-(?!0{16})[0-9a-f]{16}-[0-9a-f]{2}$"
+    },
+    "actor": {
+      "description": "Who caused the event: user:<id>, agent:<id> or system:<id>. Never a raw email address or other personal data.",
+      "type": "string",
+      "pattern": "^(user|agent|system):[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "env": {
+      "description": "Deployment environment of the producer.",
+      "type": "string",
+      "enum": ["production", "staging", "development", "test"]
+    }
+  }
+}

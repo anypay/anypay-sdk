@@ -1,0 +1,12 @@
+{
+  "kind": "money",
+  "id": "money-from-number-two-places",
+  "description": "Fiat amount with cents. REST sends a JSON number; the canonical form is the shortest decimal string that round-trips the number.",
+  "source": "openapi components.schemas.Amount; events common.v1.json Decimal (D3)",
+  "input": {
+    "wire": 3550.22
+  },
+  "expected": {
+    "canonical": "3550.22"
+  }
+}

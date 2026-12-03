@@ -1,0 +1,54 @@
+{
+  "description": "Any other flat-row status (underpaid, overpaid, expired) passes through raw.",
+  "depends_on": [
+    "D-4"
+  ],
+  "input": {
+    "id": 90211,
+    "uid": "TJBAW97r_",
+    "status": "underpaid",
+    "amount": 0.00213,
+    "currency": "BSV",
+    "denomination_amount": 1.5,
+    "denomination_currency": "USD",
+    "hash": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+    "output_hash": null,
+    "invoice_amount_paid": 0.00213,
+    "external_id": "wc-order-1201",
+    "account_id": 1026,
+    "webhook_url": "https://merchant.example/?wc-api=wc_gateway_anypay",
+    "secret": "test-secret-not-real",
+    "access_token": "test-token-not-real",
+    "email": "buyer@example.com",
+    "headers": {
+      "x-test": "1"
+    },
+    "createdAt": "2026-12-02T21:14:00.000Z"
+  },
+  "expected": {
+    "kind": "raw",
+    "reason": "unmapped-status",
+    "raw": {
+      "id": 90211,
+      "uid": "TJBAW97r_",
+      "status": "underpaid",
+      "amount": 0.00213,
+      "currency": "BSV",
+      "denomination_amount": 1.5,
+      "denomination_currency": "USD",
+      "hash": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+      "output_hash": null,
+      "invoice_amount_paid": 0.00213,
+      "external_id": "wc-order-1201",
+      "account_id": 1026,
+      "webhook_url": "https://merchant.example/?wc-api=wc_gateway_anypay",
+      "secret": "test-secret-not-real",
+      "access_token": "test-token-not-real",
+      "email": "buyer@example.com",
+      "headers": {
+        "x-test": "1"
+      },
+      "createdAt": "2026-12-02T21:14:00.000Z"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "specversion": "1.0",
+  "id": "vec-invoice-cancelled-001",
+  "source": "/anypay/api",
+  "type": "com.anypayx.invoice.cancelled.v1",
+  "time": "2026-12-02T21:15:00Z",
+  "subject": "s5hBTSIN2",
+  "datacontenttype": "application/json",
+  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.cancelled.v1.json",
+  "data": {
+    "invoice": {
+      "uid": "s5hBTSIN2",
+      "status": "cancelled"
+    },
+    "account_id": 1177,
+    "app_id": 160
+  }
+}

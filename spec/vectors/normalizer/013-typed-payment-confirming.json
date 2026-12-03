@@ -1,0 +1,42 @@
+{
+  "description": "payment.confirming with txid already canonical.",
+  "depends_on": [
+    "D-1"
+  ],
+  "input": {
+    "topic": "payment.confirming",
+    "payload": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "confirming"
+      },
+      "payment": {
+        "chain": "BTC",
+        "currency": "BTC",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "confirming"
+      },
+      "account_id": 1026
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.payment.confirming.v1",
+    "source": "/anypay/api",
+    "subject": "TJBAW97r_",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirming.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "confirming"
+      },
+      "payment": {
+        "chain": "BTC",
+        "currency": "BTC",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "confirming"
+      },
+      "account_id": 1026
+    }
+  }
+}

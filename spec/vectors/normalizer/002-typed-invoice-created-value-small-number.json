@@ -1,0 +1,37 @@
+{
+  "description": "A small amount whose shortest JavaScript form uses an exponent (1e-7). The decimal string never uses an exponent.",
+  "depends_on": [
+    "D3",
+    "D-3"
+  ],
+  "input": {
+    "topic": "invoice.created",
+    "payload": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "value": 1e-07,
+          "currency": "BSV"
+        }
+      }
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.invoice.created.v1",
+    "source": "/anypay/api",
+    "subject": "F28WujS5X",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.created.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "amount": "0.0000001",
+          "currency": "BSV"
+        }
+      }
+    }
+  }
+}

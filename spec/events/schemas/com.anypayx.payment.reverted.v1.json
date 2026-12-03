@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.reverted.v1.json",
+  "title": "Payment reverted (v1)",
+  "description": "Data for com.anypayx.payment.reverted.v1. Fires when a payment that the server had accepted is reverted on chain (EVM receipts with status 0). Server today: lib/confirmations.ts revertPayment publishes payment.reverted with the full payments and invoices rows, which carry txhex, tx_key and the invoice secret, access_token, email and headers. v1 is a purpose-built payload with none of those. The invoice goes back to unpaid and the payment becomes failed. DECISION PENDING: this overlaps com.anypayx.payment.failed.v1, which has a schema but no producer; v1 registers both as draft until Steven picks one.",
+  "type": "object",
+  "required": [
+    "invoice",
+    "payment"
+  ],
+  "properties": {
+    "invoice": {
+      "type": "object",
+      "required": [
+        "uid",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {
+          "$ref": "common.v1.json#/$defs/InvoiceUid"
+        },
+        "status": {
+          "const": "unpaid"
+        },
+        "external_id": {
+          "description": "Merchant's own reference for the invoice (for example a WooCommerce order id), as given at creation. Optional; the server stores it on the invoice row (invoices.external_id) and the legacy flat webhook carries it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "propertyNames": {
+        "description": "Never carries these server fields (secrets or personal data): secret, access_token, email, headers.",
+        "not": {
+          "enum": [
+            "secret",
+            "access_token",
+            "email",
+            "headers"
+          ]
+        }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "required": [
+        "chain",
+        "currency",
+        "txid",
+        "status"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "common.v1.json#/$defs/Chain"
+        },
+        "currency": {
+          "$ref": "common.v1.json#/$defs/Currency"
+        },
+        "txid": {
+          "$ref": "common.v1.json#/$defs/TxId"
+        },
+        "status": {
+          "const": "failed"
+        }
+      },
+      "propertyNames": {
+        "description": "Never carries these server fields (secrets or personal data): txhex, tx_key, txjson, ip_address.",
+        "not": {
+          "enum": [
+            "txhex",
+            "tx_key",
+            "txjson",
+            "ip_address"
+          ]
+        }
+      }
+    },
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "app_id": {
+      "$ref": "common.v1.json#/$defs/AppId"
+    }
+  },
+  "examples": [
+    {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid"
+      },
+      "payment": {
+        "chain": "MATIC",
+        "currency": "USDC",
+        "txid": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+        "status": "failed"
+      },
+      "account_id": 1177,
+      "app_id": 160
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/vector.schema.json",
+  "title": "Anypay test vector",
+  "description": "One language-neutral test vector in vectors/http, vectors/uri, vectors/auth or vectors/money. Event vectors in vectors/events are full CloudEvents envelopes and are checked by events:lint instead.",
+  "type": "object",
+  "required": [
+    "kind",
+    "id",
+    "description",
+    "source"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "http",
+        "uri",
+        "auth",
+        "money"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(http|uri|auth|money)-[a-z0-9-]+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "description": "Where the expected behavior comes from: a server file:line, an OpenAPI component or a decision.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "kind": {
+          "const": "http"
+        },
+        "operation": {
+          "description": "operationId in openapi/anypay.yaml.",
+          "type": "string"
+        },
+        "request": {
+          "type": "object",
+          "required": [
+            "method",
+            "path",
+            "headers"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PATCH"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "body": {}
+          }
+        },
+        "response": {
+          "type": "object",
+          "required": [
+            "status",
+            "body"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "body": {}
+          }
+        },
+        "input": false,
+        "expected": false
+      },
+      "required": [
+        "operation",
+        "request",
+        "response"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "uri"
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "uid",
+            "chain",
+            "base"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "uid": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chain": {
+              "type": "string",
+              "minLength": 1
+            },
+            "base": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[^/]+$"
+            }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "required": [
+            "canonical"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "canonical": {
+              "type": "string",
+              "pattern": "^pay:\\?r=https://"
+            },
+            "server": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "input",
+        "expected"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "auth"
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "scheme",
+            "username",
+            "password"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "scheme": {
+              "enum": [
+                "accessToken",
+                "appToken",
+                "emailPassword"
+              ]
+            },
+            "username": {
+              "type": "string",
+              "minLength": 1
+            },
+            "password": {
+              "type": "string"
+            }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "required": [
+            "header",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "header": {
+              "const": "Authorization"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^Basic [A-Za-z0-9+/]+={0,2}$"
+            }
+          }
+        }
+      },
+      "required": [
+        "input",
+        "expected"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "money"
+        },
+        "input": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "wire": {
+              "description": "A REST amount as the server sends it (JSON number).",
+              "type": "number"
+            },
+            "canonical": {
+              "description": "A decimal string as a client receives or sends it.",
+              "type": "string"
+            }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "canonical": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            "error": {
+              "const": "invalid_decimal"
+            }
+          }
+        }
+      },
+      "required": [
+        "input",
+        "expected"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "description": "completePayment(..., confirming=true) emits invoice.paid with invoice.status confirming. Allowed by the draft v1 schema until D-4 is decided.",
+  "depends_on": [
+    "D-4"
+  ],
+  "input": {
+    "topic": "invoice.paid",
+    "payload": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "confirming"
+      },
+      "payment": {
+        "chain": "BTC",
+        "currency": "BTC",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "paid"
+      }
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.invoice.paid.v1",
+    "source": "/anypay/api",
+    "subject": "TJBAW97r_",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.paid.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "confirming"
+      },
+      "payment": {
+        "chain": "BTC",
+        "currency": "BTC",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "paid"
+      }
+    }
+  }
+}

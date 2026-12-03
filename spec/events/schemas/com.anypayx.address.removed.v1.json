@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.address.removed.v1.json",
+  "title": "Address removed (v1)",
+  "description": "Data for com.anypayx.address.removed.v1. Fires when an account removes its receiving address for a chain and currency. Server today: lib/core.ts unsetAddress and lib/addresses.ts, log.info('address.removed', <addresses row>). v1 carries only account_id, chain and currency.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "address"
+  ],
+  "properties": {
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "address": {
+      "type": "object",
+      "required": [
+        "chain",
+        "currency"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "common.v1.json#/$defs/Chain"
+        },
+        "currency": {
+          "$ref": "common.v1.json#/$defs/Currency"
+        }
+      },
+      "propertyNames": {
+        "description": "Never carries these server fields (secrets or personal data): view_key, paymail, note, address.",
+        "not": {
+          "enum": [
+            "view_key",
+            "paymail",
+            "note",
+            "address"
+          ]
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "account_id": 1177,
+      "address": {
+        "chain": "BSV",
+        "currency": "BSV"
+      }
+    }
+  ]
+}

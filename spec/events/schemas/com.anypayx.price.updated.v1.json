@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.price.updated.v1.json",
+  "title": "Price updated (v1)",
+  "description": "Data for com.anypayx.price.updated.v1. Fires each time the server stores a new price for a currency pair. Server today: lib/prices/index.ts setPrice, publishEvent('price.updated') with the whole prices row (id, currency, value, base_currency, createdAt, updatedAt, source, change_24hr). v1 drops the row id and timestamps other than updated_at, and carries value and change_24hr as decimal strings (Prisma Decimal already serializes as a string). UNCERTAIN: which side of the pair value is quoted in is not stated in code; v1 documents the server's column meaning, value units of `currency` per one `base_currency`, pending a live check.",
+  "type": "object",
+  "required": [
+    "price"
+  ],
+  "properties": {
+    "price": {
+      "type": "object",
+      "required": [
+        "currency",
+        "base_currency",
+        "value",
+        "updated_at"
+      ],
+      "properties": {
+        "currency": {
+          "$ref": "common.v1.json#/$defs/Currency"
+        },
+        "base_currency": {
+          "description": "Base currency of the pair. The server defaults it to BTC when unset.",
+          "allOf": [
+            {
+              "$ref": "common.v1.json#/$defs/Currency"
+            }
+          ]
+        },
+        "value": {
+          "description": "Price as a decimal string.",
+          "allOf": [
+            {
+              "$ref": "common.v1.json#/$defs/Decimal"
+            }
+          ]
+        },
+        "change_24hr": {
+          "description": "Change over 24 hours as a decimal string, or null when the source does not report it.",
+          "oneOf": [
+            {
+              "$ref": "common.v1.json#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "description": "Price source name, for example kraken or coinmarketcap.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "updated_at": {
+          "description": "When the server stored this price (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "price": {
+        "currency": "BSV",
+        "base_currency": "USD",
+        "value": "52.31",
+        "change_24hr": "-1.24",
+        "source": "kraken",
+        "updated_at": "2026-12-02T21:15:00Z"
+      }
+    }
+  ]
+}

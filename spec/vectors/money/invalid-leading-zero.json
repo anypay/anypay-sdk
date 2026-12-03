@@ -1,0 +1,12 @@
+{
+  "kind": "money",
+  "id": "money-invalid-leading-zero",
+  "description": "'01.5' is not a canonical decimal string and must be rejected.",
+  "source": "events common.v1.json Decimal pattern",
+  "input": {
+    "canonical": "01.5"
+  },
+  "expected": {
+    "error": "invalid_decimal"
+  }
+}

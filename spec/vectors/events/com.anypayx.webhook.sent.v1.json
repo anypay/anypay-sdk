@@ -1,0 +1,22 @@
+{
+  "specversion": "1.0",
+  "id": "vec-webhook-sent-001",
+  "source": "/anypay/api",
+  "type": "com.anypayx.webhook.sent.v1",
+  "time": "2026-12-02T21:15:00Z",
+  "subject": "F28WujS5X",
+  "datacontenttype": "application/json",
+  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.webhook.sent.v1.json",
+  "data": {
+    "webhook": {
+      "id": 48213,
+      "topic": "payment.confirmed",
+      "status": "success",
+      "response_code": 200,
+      "started_at": "2026-12-02T21:15:00Z",
+      "ended_at": "2026-12-02T21:15:01Z"
+    },
+    "invoice_uid": "F28WujS5X",
+    "account_id": 1177
+  }
+}

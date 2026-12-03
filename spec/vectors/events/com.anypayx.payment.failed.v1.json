@@ -1,0 +1,23 @@
+{
+  "specversion": "1.0",
+  "id": "vec-payment-failed-001",
+  "source": "/anypay/api",
+  "type": "com.anypayx.payment.failed.v1",
+  "time": "2026-12-02T21:15:00Z",
+  "subject": "wadlMQzS-",
+  "datacontenttype": "application/json",
+  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.failed.v1.json",
+  "data": {
+    "invoice": {
+      "uid": "wadlMQzS-",
+      "status": "unpaid"
+    },
+    "payment": {
+      "chain": "DOGE",
+      "currency": "DOGE",
+      "txid": "18ef9e87ca8404506c4d879f77dd5d489e17808754b4ca94ad40e796dc3a674b",
+      "status": "failed"
+    },
+    "account_id": 1177
+  }
+}

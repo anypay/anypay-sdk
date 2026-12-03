@@ -1,0 +1,15 @@
+{
+  "kind": "auth",
+  "id": "auth-app-token-basic",
+  "description": "App access token: same encoding as an account token.",
+  "source": "src/server/auth/token.ts:32 (validateToken), openapi components.securitySchemes.appToken",
+  "input": {
+    "scheme": "appToken",
+    "username": "00000000-0000-4000-8000-0000000000a1",
+    "password": ""
+  },
+  "expected": {
+    "header": "Authorization",
+    "value": "Basic MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGExOg=="
+  }
+}

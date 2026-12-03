@@ -1,0 +1,43 @@
+{
+  "description": "invoice.paid with the AsyncAPI and anypay-sdk name payment.hash. Renamed to payment.txid.",
+  "depends_on": [
+    "D-1",
+    "D-4"
+  ],
+  "input": {
+    "topic": "invoice.paid",
+    "payload": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "paid"
+      },
+      "payment": {
+        "chain": "BSV",
+        "currency": "BSV",
+        "hash": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "paid"
+      },
+      "account_id": 1026
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.invoice.paid.v1",
+    "source": "/anypay/api",
+    "subject": "TJBAW97r_",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.paid.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "paid"
+      },
+      "payment": {
+        "chain": "BSV",
+        "currency": "BSV",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "paid"
+      },
+      "account_id": 1026
+    }
+  }
+}

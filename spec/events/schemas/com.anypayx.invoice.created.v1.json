@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.created.v1.json",
+  "title": "Invoice created (v1)",
+  "description": "Data for com.anypayx.invoice.created.v1. Fires once when an invoice is created and saved, status unpaid. Server today: lib/invoices.ts createInvoice, wire topic invoice.created. The quote key is `amount` and the amount is a decimal string; the server currently sends quote.value as a JSON number.",
+  "type": "object",
+  "required": [
+    "invoice"
+  ],
+  "properties": {
+    "invoice": {
+      "type": "object",
+      "required": [
+        "uid",
+        "status",
+        "quote"
+      ],
+      "properties": {
+        "uid": {
+          "$ref": "common.v1.json#/$defs/InvoiceUid"
+        },
+        "status": {
+          "const": "unpaid"
+        },
+        "quote": {
+          "$ref": "common.v1.json#/$defs/Quote"
+        },
+        "external_id": {
+          "description": "Merchant's own reference for the invoice (for example a WooCommerce order id), as given at creation. Optional; the server stores it on the invoice row (invoices.external_id) and the legacy flat webhook carries it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      }
+    },
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "app_id": {
+      "$ref": "common.v1.json#/$defs/AppId"
+    }
+  },
+  "examples": [
+    {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "quote": {
+          "amount": "0.01",
+          "currency": "BTC"
+        }
+      },
+      "account_id": 1177,
+      "app_id": 160
+    }
+  ]
+}

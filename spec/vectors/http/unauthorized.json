@@ -1,0 +1,20 @@
+{
+  "kind": "http",
+  "id": "http-unauthorized",
+  "description": "No Authorization header: Hapi basic auth answers 401 with a Boom body.",
+  "source": "src/server/v0/plugins/merchant_app.ts:10",
+  "operation": "listInvoices",
+  "request": {
+    "method": "GET",
+    "path": "/invoices",
+    "headers": {}
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "statusCode": 401,
+      "error": "Unauthorized",
+      "message": "Missing authentication"
+    }
+  }
+}

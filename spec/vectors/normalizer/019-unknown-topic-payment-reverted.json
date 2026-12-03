@@ -1,0 +1,37 @@
+{
+  "description": "payment.reverted (what revertPayment really publishes) has no v1 schema yet, so it passes through raw (D-5).",
+  "depends_on": [
+    "D-5"
+  ],
+  "input": {
+    "topic": "payment.reverted",
+    "payload": {
+      "payment": {
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "failed"
+      },
+      "invoice": {
+        "uid": "TJBAW97r_",
+        "status": "unpaid"
+      }
+    }
+  },
+  "expected": {
+    "kind": "raw",
+    "reason": "unknown-topic",
+    "topic": "payment.reverted",
+    "raw": {
+      "topic": "payment.reverted",
+      "payload": {
+        "payment": {
+          "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+          "status": "failed"
+        },
+        "invoice": {
+          "uid": "TJBAW97r_",
+          "status": "unpaid"
+        }
+      }
+    }
+  }
+}

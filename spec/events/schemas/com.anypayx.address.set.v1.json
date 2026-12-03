@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.address.set.v1.json",
+  "title": "Address set (v1)",
+  "description": "Data for com.anypayx.address.set.v1. Fires when an account sets or replaces its receiving address for a chain and currency. Server today: lib/core.ts setAddress, log.info('address.set', <addresses row>), which includes view_key (an XMR secret), paymail and note. v1 carries only account_id, chain, currency, the address and locked.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "address"
+  ],
+  "properties": {
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "address": {
+      "type": "object",
+      "required": [
+        "chain",
+        "currency",
+        "address"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "common.v1.json#/$defs/Chain"
+        },
+        "currency": {
+          "$ref": "common.v1.json#/$defs/Currency"
+        },
+        "address": {
+          "description": "The receiving address (public). The XMR view_key, paymail and free-text note on the server row are never included.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "locked": {
+          "description": "Whether the address is locked against removal.",
+          "type": "boolean"
+        }
+      },
+      "propertyNames": {
+        "description": "Never carries these server fields (secrets or personal data): view_key, paymail, note.",
+        "not": {
+          "enum": [
+            "view_key",
+            "paymail",
+            "note"
+          ]
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "account_id": 1177,
+      "address": {
+        "chain": "BSV",
+        "currency": "BSV",
+        "address": "1BoatSLRHtKNngkdXEeobR76b53LETtpyT",
+        "locked": false
+      }
+    }
+  ]
+}
