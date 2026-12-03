@@ -115,8 +115,8 @@ events:
       - merchant webhook receivers
     schema: com.anypayx.payment.failed.v1.json
     schema_version: 1
-    status: draft
-    description: A payment failed or was reverted. Schema only, the server has no publisher yet.
+    status: deprecated
+    description: Deprecated by D-5, use payment.reverted. A payment failed or was reverted. No server publisher.
     fires_when: When a payment fails or is reverted and the invoice returns to unpaid. No server publisher yet.
   - type: com.anypayx.price.updated.v1
     source: /anypay/prices
@@ -139,7 +139,7 @@ events:
     schema: com.anypayx.payment.reverted.v1.json
     schema_version: 1
     status: draft
-    description: An accepted payment was reverted on chain and the invoice is unpaid again. Overlaps payment.failed.
+    description: An accepted payment was reverted on chain and the invoice is unpaid again. Replaces payment.failed (D-5).
     fires_when: When an EVM receipt shows the payment reverted (revertPayment, lib/confirmations.ts).
   - type: com.anypayx.address.set.v1
     source: /anypay/api

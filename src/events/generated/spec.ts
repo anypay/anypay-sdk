@@ -70,16 +70,16 @@ export const registry = {
       "type": "com.anypayx.payment.failed.v1",
       "source": "/anypay/api",
       "schema": "com.anypayx.payment.failed.v1.json",
-      "status": "draft",
+      "status": "deprecated",
       "legacy_topic": "payment.failed",
-      "description": "A payment failed or was reverted. Schema only, the server has no publisher yet."
+      "description": "Deprecated by D-5, use payment.reverted. A payment failed or was reverted. No server publisher."
     },
     {
       "type": "com.anypayx.payment.reverted.v1",
       "source": "/anypay/api",
       "schema": "com.anypayx.payment.reverted.v1.json",
       "status": "draft",
-      "description": "An accepted payment was reverted on chain and the invoice is unpaid again. Overlaps payment.failed."
+      "description": "An accepted payment was reverted on chain and the invoice is unpaid again. Replaces payment.failed (D-5)."
     },
     {
       "type": "com.anypayx.price.updated.v1",
@@ -698,7 +698,8 @@ export const dataSchemas: Record<string, Record<string, unknown>> = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.failed.v1.json",
     "title": "Payment failed (v1)",
-    "description": "Data for com.anypayx.payment.failed.v1. Fires when a payment transaction fails or is reverted and the invoice goes back to unpaid. Server today: schema and builder exist (webhooks/schemas/PaymentFailedEvent.ts) but no code path publishes wire topic payment.failed; revertPayment publishes payment.reverted instead.",
+    "description": "DEPRECATED by decision D-5 (docs/decisions.md): use com.anypayx.payment.reverted.v1. Data for com.anypayx.payment.failed.v1. Fires when a payment transaction fails or is reverted and the invoice goes back to unpaid. Server today: schema and builder exist (webhooks/schemas/PaymentFailedEvent.ts) but no code path publishes wire topic payment.failed; revertPayment publishes payment.reverted instead.",
+    "deprecated": true,
     "type": "object",
     "required": [
       "invoice",
@@ -776,7 +777,7 @@ export const dataSchemas: Record<string, Record<string, unknown>> = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.reverted.v1.json",
     "title": "Payment reverted (v1)",
-    "description": "Data for com.anypayx.payment.reverted.v1. Fires when a payment that the server had accepted is reverted on chain (EVM receipts with status 0). Server today: lib/confirmations.ts revertPayment publishes payment.reverted with the full payments and invoices rows, which carry txhex, tx_key and the invoice secret, access_token, email and headers. v1 is a purpose-built payload with none of those. The invoice goes back to unpaid and the payment becomes failed. DECISION PENDING: this overlaps com.anypayx.payment.failed.v1, which has a schema but no producer; v1 registers both as draft until Steven picks one.",
+    "description": "Data for com.anypayx.payment.reverted.v1. Fires when a payment that the server had accepted is reverted on chain (EVM receipts with status 0). Server today: lib/confirmations.ts revertPayment publishes payment.reverted with the full payments and invoices rows, which carry txhex, tx_key and the invoice secret, access_token, email and headers. v1 is a purpose-built payload with none of those. The invoice goes back to unpaid and the payment becomes failed. Decision D-5 (docs/decisions.md): this replaces com.anypayx.payment.failed.v1, which is deprecated.",
     "type": "object",
     "required": [
       "invoice",

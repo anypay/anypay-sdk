@@ -17,8 +17,8 @@
     "external_id": "wc-order-1201",
     "account_id": 1026,
     "webhook_url": "https://merchant.example/?wc-api=wc_gateway_anypay",
-    "secret": "test-secret-not-real",
-    "access_token": "test-token-not-real",
+    "secret": "",
+    "access_token": "",
     "email": "buyer@example.com",
     "headers": {
       "x-test": "1"

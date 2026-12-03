@@ -2,7 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.failed.v1.json",
   "title": "Payment failed (v1)",
-  "description": "Data for com.anypayx.payment.failed.v1. Fires when a payment transaction fails or is reverted and the invoice goes back to unpaid. Server today: schema and builder exist (webhooks/schemas/PaymentFailedEvent.ts) but no code path publishes wire topic payment.failed; revertPayment publishes payment.reverted instead.",
+  "description": "DEPRECATED by decision D-5 (docs/decisions.md): use com.anypayx.payment.reverted.v1. Data for com.anypayx.payment.failed.v1. Fires when a payment transaction fails or is reverted and the invoice goes back to unpaid. Server today: schema and builder exist (webhooks/schemas/PaymentFailedEvent.ts) but no code path publishes wire topic payment.failed; revertPayment publishes payment.reverted instead.",
+  "deprecated": true,
   "type": "object",
   "required": [
     "invoice",

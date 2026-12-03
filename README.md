@@ -10,8 +10,9 @@ language-neutral test vectors. [`SPEC.lock`](SPEC.lock) names the spec snapshot 
 It is the TypeScript sibling of [anypay-go](https://github.com/anypay/anypay-go) and
 [anypay-php](https://github.com/anypay/anypay-php), with the same operations and behaviour.
 
-> **Status: pre-release (0.9.0-dev).** The API may change before 1.0. The spec it follows is still a draft: some PRs
-> are unmerged and the event schemas are `draft` until the open decisions are settled. This repository was
+> **Status: pre-release (0.9.0-dev).** The API may change before 1.0. The spec's event schemas are still `draft`
+> until they are marked stable. `com.anypayx.payment.failed.v1` is deprecated (decision D-5): use
+> `com.anypayx.payment.reverted.v1`. This repository was
 > `anypay/anypay-sdk`; version 0.8.x of `@anypay/client` was a hand-written client that this one replaces (see
 > [Upgrading from 0.8](#upgrading-from-08)).
 
