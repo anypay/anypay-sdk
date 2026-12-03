@@ -1,7 +1,7 @@
 {
   "kind": "http",
   "id": "http-create-payment-request",
-  "description": "POST /r with a one-entry template array (the server iterates it; a single object fails) and a decimal-string amount. The canonical client maps its webhook_url and redirect_url options to options.webhook and options.redirect; the server currently does not store those two (see x-anypay-compat).",
+  "description": "POST /r with a one-entry template array (the server iterates it; a single object fails), a decimal-string amount, and options.webhook_url, options.redirect_url and options.memo, which the handler stores on the invoice. Do not send options.webhook or options.redirect: the route accepts them but nothing stores them.",
   "source": "src/server/v0/server.ts:334",
   "operation": "createPaymentRequest",
   "request": {
@@ -25,8 +25,9 @@
         }
       ],
       "options": {
-        "webhook": "https://merchant.example/anypay/webhook",
-        "redirect": "https://merchant.example/thanks",
+        "webhook_url": "https://merchant.example/anypay/webhook",
+        "redirect_url": "https://merchant.example/thanks",
+        "memo": "Order 1042",
         "metadata": {
           "order": "1042"
         }

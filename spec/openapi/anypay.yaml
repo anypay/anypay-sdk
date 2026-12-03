@@ -498,9 +498,13 @@ paths:
       x-source: v0/server.ts:334
       x-anypay-compat: >-
         The route declares an `InvoiceResponse` body (enforced with `failAction: log` only), but the handler
-        returns the stored payment request record. The record is documented. The handler reads
-        `options.webhook_url` and `options.redirect_url` while the route accepts `options.webhook` and
-        `options.redirect`, so those two options are accepted and not stored.
+        returns the stored payment request record. The record is documented. Clients send
+        `options.webhook_url`, `options.redirect_url` and `options.memo`, which the handler reads and stores
+        (decision, 2026-12-03). The route's Joi schema instead declares `options.webhook` and `options.redirect`,
+        which are accepted but never stored. Today `webhook_url` survives only because the array `template`
+        fails the route schema and `failAction: log` passes the raw body on; if the route schema is fixed
+        without adding `webhook_url`, `redirect_url` and `memo`, the server's `stripUnknown: true` would drop
+        them.
       security:
         - appToken: []
       requestBody:
@@ -1490,10 +1494,25 @@ components:
         options:
           type: object
           properties:
+            webhook_url:
+              description: URL the invoice webhooks are POSTed to. Stored on the invoice.
+              type: string
+              format: uri
+            redirect_url:
+              description: Where the payer is sent after paying. Stored on the invoice.
+              type: string
+              format: uri
+            memo:
+              description: Invoice memo shown to the payer. Stored on the invoice.
+              type: string
             webhook:
+              description: Declared by the route schema but never stored. Send `webhook_url`.
               type: string
+              deprecated: true
             redirect:
+              description: Declared by the route schema but never stored. Send `redirect_url`.
               type: string
+              deprecated: true
             secret:
               description: Stored on the invoice. No signing code uses it today.
               type: string

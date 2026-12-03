@@ -56,13 +56,18 @@ const request = await anypay.paymentRequests.create({
     { currency: "BSV", to: [{ address: "1BoatSLRHtKNngkdXEeobR76b53LETtpyT", amount: "1.50", currency: "USD" }] },
     { currency: "USDC", chain: "MATIC", to: [{ address: "0x...", amount: "1.50", currency: "USD" }] },
   ],
-  options: { webhook: "https://merchant.example/anypay", redirect: "https://merchant.example/thanks" },
+  options: {
+    webhook_url: "https://merchant.example/anypay",
+    redirect_url: "https://merchant.example/thanks",
+    memo: "Order 1042",
+  },
 });
 console.log(request.invoice_uid, request.uri, request.webpage_url);
 ```
 
-The template is always sent as an array, and `webhook_url`/`redirect_url` are accepted as aliases of
-`webhook`/`redirect`. The spec notes that the server does not store these two options for payment requests today.
+The template is always sent as an array. `webhook_url`, `redirect_url` and `memo` are stored on the invoice. The
+deprecated `webhook` and `redirect` keys, which the server accepts but never stores, are sent as `webhook_url` and
+`redirect_url`.
 
 ### Credentials
 

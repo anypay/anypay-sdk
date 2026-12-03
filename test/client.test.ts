@@ -213,16 +213,16 @@ describe("invoices", () => {
 });
 
 describe("payment requests", () => {
-  it("wraps a single template, stringifies amounts and maps option aliases", async () => {
+  it("wraps a single template, stringifies amounts and sends deprecated webhook/redirect as *_url", async () => {
     const fake = fakeFetch({ body: { invoice_uid: "U" } });
     const c = new Anypay({ fetch: fake.fetch, appToken: "app" });
     await c.paymentRequests.create({
       template: { currency: "BSV", chain: "BSV", to: [{ address: "1A", amount: 0.5, currency: "USD" }] },
-      options: { webhook_url: "https://w", redirect_url: "https://r", memo: "m" },
+      options: { webhook: "https://w", redirect: "https://r", memo: "m" },
     });
     expect(JSON.parse(fake.calls[0]!.body!)).toEqual({
       template: [{ currency: "BSV", chain: "BSV", to: [{ address: "1A", amount: "0.5", currency: "USD" }] }],
-      options: { webhook: "https://w", redirect: "https://r", memo: "m" },
+      options: { webhook_url: "https://w", redirect_url: "https://r", memo: "m" },
     });
     expect(fake.calls[0]!.headers.get("Authorization")).toBe(`Basic ${btoa("app:")}`);
   });

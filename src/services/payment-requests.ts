@@ -9,8 +9,9 @@ export class PaymentRequestsService {
 
   /**
    * Creates a payment request and its invoice (`POST /r`, operation createPaymentRequest, app token). The
-   * template is always sent as an array and amounts as decimal strings; the `webhook_url` and `redirect_url`
-   * aliases are sent as `options.webhook` and `options.redirect`.
+   * template is always sent as an array and amounts as decimal strings. Options go as `webhook_url`,
+   * `redirect_url` and `memo`, which the server stores; the deprecated `webhook` and `redirect` keys, which it
+   * accepts but never stores, are sent as `webhook_url` and `redirect_url` instead.
    */
   async create(params: CreatePaymentRequestParams, opts?: RequestOptions): Promise<PaymentRequest> {
     const templates = Array.isArray(params.template) ? params.template : [params.template];
@@ -40,11 +41,11 @@ export class PaymentRequestsService {
 }
 
 function requestOptions(o: PaymentRequestOptions): Record<string, unknown> {
-  const { webhook_url, redirect_url, ...rest } = o;
+  const { webhook, redirect, ...rest } = o;
   const merged: Record<string, unknown> = {
     ...rest,
-    webhook: rest.webhook ?? webhook_url,
-    redirect: rest.redirect ?? redirect_url,
+    webhook_url: rest.webhook_url ?? webhook,
+    redirect_url: rest.redirect_url ?? redirect,
   };
   return Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== undefined));
 }

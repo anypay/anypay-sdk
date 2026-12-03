@@ -86,17 +86,19 @@ export interface PaymentTemplate {
 
 /** Optional settings of a payment request. */
 export interface PaymentRequestOptions {
+  /** URL the invoice webhooks are POSTed to. Stored on the invoice. */
+  webhook_url?: string;
+  /** Where the payer is sent after paying. Stored on the invoice. */
+  redirect_url?: string;
+  /** Invoice memo shown to the payer. Stored on the invoice. */
+  memo?: string;
   /**
-   * Webhook URL, sent as `options.webhook`. The spec notes the server does not store it today
-   * (x-anypay-compat on createPaymentRequest).
+   * @deprecated The server accepts `options.webhook` but never stores it. The client sends this value as
+   * `webhook_url` instead.
    */
   webhook?: string;
-  /** Redirect URL, sent as `options.redirect`. Same caveat as webhook. */
+  /** @deprecated Sent as `redirect_url`, for the same reason as webhook. */
   redirect?: string;
-  /** Alias of `webhook`, for callers that use the invoice field name. Sent as `options.webhook`. */
-  webhook_url?: string;
-  /** Alias of `redirect`. Sent as `options.redirect`. */
-  redirect_url?: string;
   /** Stored on the invoice. Nothing signs with it today. */
   secret?: string;
   metadata?: Record<string, unknown>;

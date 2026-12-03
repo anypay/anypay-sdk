@@ -640,11 +640,31 @@ export interface components {
                 fee?: number;
                 fee_rate?: number;
                 fee_rate_level?: string;
+                /** @description Invoice memo shown to the payer. Stored on the invoice. */
+                memo?: string;
                 metadata?: Record<string, unknown>;
+                /**
+                 * @deprecated
+                 * @description Declared by the route schema but never stored. Send `redirect_url`.
+                 */
                 redirect?: string;
+                /**
+                 * Format: uri
+                 * @description Where the payer is sent after paying. Stored on the invoice.
+                 */
+                redirect_url?: string;
                 /** @description Stored on the invoice. No signing code uses it today. */
                 secret?: string;
+                /**
+                 * @deprecated
+                 * @description Declared by the route schema but never stored. Send `webhook_url`.
+                 */
                 webhook?: string;
+                /**
+                 * Format: uri
+                 * @description URL the invoice webhooks are POSTed to. Stored on the invoice.
+                 */
+                webhook_url?: string;
             };
             /** @description Outputs to pay, one entry per coin the payer may choose. Must be an array: `createPaymentRequest` (`lib/payment_requests.ts:45`) iterates it with `for...of`, so a single object fails. Every `to.currency` must be the same. */
             template: {
